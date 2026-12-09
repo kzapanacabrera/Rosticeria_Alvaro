@@ -184,7 +184,7 @@ npm.cmd run build
 mvn.cmd verify
 ```
 
-JUnit/ArchUnit, Vitest y sus librerías se instalan desde los manifiestos. Los tests de base de datos usan PostgreSQL real temporal, no H2. `V3SchemaTest` necesita el TXT raíz y `docs/database/PRUEBAS_MODELO_V3.sql`, incluidos expresamente en Git. No elimines esos archivos al limpiar documentación.
+JUnit/ArchUnit, Vitest y sus librerías se instalan desde los manifiestos. Los tests de base de datos usan PostgreSQL real temporal, no H2. `V3SchemaTest` necesita el TXT raíz y `docs/database/PRUEBAS_MODELO_V3.sql`, incluidos expresamente en Git. No elimines esos archivos al limpiar documentación. Las regresiones de una migración histórica fijan su versión objetivo; las pruebas de instalación completa verifican el estado vigente.
 
 Para navegador utiliza un entorno temporal independiente. Ejemplo, en terminales separadas:
 

@@ -1,4 +1,4 @@
-$ErrorActionPreference = 'Stop'
+﻿$ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 foreach ($command in @('java', 'mvn.cmd', 'node', 'npm.cmd')) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {

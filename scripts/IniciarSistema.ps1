@@ -1,4 +1,4 @@
-param([switch]$RedLocal)
+﻿param([switch]$RedLocal)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $backendPath = Join-Path $projectRoot 'backend'

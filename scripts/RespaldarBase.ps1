@@ -1,4 +1,4 @@
-param([string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
+﻿param([string]$PostgresBin = 'C:/Program Files/PostgreSQL/18/bin')
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $settings = @{}

@@ -76,7 +76,9 @@ class KitchenRetirementMigrationTest {
       var movements = j.queryForList("SELECT * FROM movimientos_inventario ORDER BY id");
       var stock =
           j.queryForList("SELECT * FROM inventario_sucursal ORDER BY sucursal_id,insumo_id");
-      var flyway = Flyway.configure().dataSource(source).locations("classpath:db/v3").load();
+      // Esta regresion comprueba exclusivamente V114 -> V115, sin aplicar cambios posteriores.
+      var flyway =
+          Flyway.configure().dataSource(source).locations("classpath:db/v3").target("115").load();
       assertThat(flyway.migrate().migrationsExecuted).isEqualTo(1);
       flyway.validate();
       assertThat(j.queryForList("SELECT id,usuario,clave_hash FROM usuarios ORDER BY id"))
