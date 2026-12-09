@@ -1,0 +1,4715 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SpiedoPOS — Catálogo, ingredientes y fotos",
+    "version": "1.5.0",
+    "description": "Contrato activo de etapa 3 sobre V3 + Flyway V101. Cookie y CSRF: ver access.openapi.yaml. La URL branchId debe coincidir con la selección de sesión. VER_CATALOGO permite lectura pública; GESTIONAR_PRECIOS autoriza el precio local. Cambiar productos, categorías, fotos de productos/insumos o recetas requiere GESTIONAR_CATALOGO en TODAS las sucursales activas porque V3 comparte estos catálogos. canManage informa esta capacidad actual; el servidor vuelve a comprobarla. No incluye pedidos, cobros, compras, stock ni modificadores de pedido."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "security": [
+    {
+      "sessionCookie": []
+    }
+  ],
+  "paths": {
+    "/api/v1/catalog/{branchId}/products": {
+      "get": {
+        "summary": "Consultar catálogo paginado; caja recibe solo datos públicos",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear producto compartido y precio de la sucursal en una transacción",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateProduct"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}": {
+      "get": {
+        "summary": "Consultar producto accesible",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Editar datos compartidos con revisión de producto",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "description": "Owner with global catalog permission; archives the product in all branches. Existing documents, recipes, prices and stock remain intact. Repeating a successful removal is safe. A stale revision is rejected before the first removal.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "revision",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "header",
+            "name": "X-CSRF-TOKEN",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed from catalogue and counter"
+          },
+          "400": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Rejected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/categories": {
+      "get": {
+        "summary": "Listar categorías activas",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Category"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear categoría del catálogo compartido",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Category"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/price": {
+      "put": {
+        "summary": "Cambiar precio local u ofrecer producto existente; revisión de precio independiente",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PriceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/recipes": {
+      "get": {
+        "summary": "Consultar hasta 20 versiones con ingredientes en lote",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "beforeVersion",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647,
+              "default": 2147483647
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recipe"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Reanudar borrador o crear siguiente versión copiando la publicada",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/recipes/{recipeId}": {
+      "put": {
+        "summary": "Guardar únicamente un borrador; cantidades exactas y pérdida menor a 100",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "recipeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RecipeInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Descartar un borrador de receta",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "recipeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9]{1,19}$"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision desactualizada, registro con dependencias, existencias, deuda o acceso protegido"
+          },
+          "204": {
+            "description": "Eliminacion confirmada; se conserva el historial cuando corresponde"
+          }
+        },
+        "description": "GESTIONAR_CATALOGO global. Solo BORRADOR, con revision vigente. Pasa a RETIRADA y mantiene sus lineas, versiones publicadas e historial."
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/recipes/{recipeId}/publish": {
+      "post": {
+        "summary": "Publicar borrador y retirar versión anterior en una transacción",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "recipeId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PublishInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}": {
+      "get": {
+        "summary": "Consultar ingredientes paginados; requiere gestión del catálogo compartido",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            }
+          },
+          {
+            "name": "includeInactive",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "summary": "Crear ingrediente sin modificar stock ni costo",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/{id}": {
+      "get": {
+        "summary": "Consultar ingrediente",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "summary": "Editar ingrediente; unidad y naturaleza se conservan",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/IngredientInput"
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Eliminar un ingrediente de las opciones activas",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision desactualizada, registro con dependencias, existencias, deuda o acceso protegido"
+          },
+          "204": {
+            "description": "Eliminacion confirmada; se conserva el historial cuando corresponde"
+          }
+        },
+        "description": "GESTIONAR_CATALOGO global. Desactiva sin borrar historial. Rechaza stock positivo en cualquier local, recetas o preferencias vigentes. Se puede reactivar desde la ficha."
+      }
+    },
+    "/api/v1/ingredients/{branchId}/options": {
+      "get": {
+        "summary": "Leer categorías de insumo y unidades de V3",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IngredientOptions"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/categories": {
+      "post": {
+        "summary": "Crear categoría de insumos",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Choice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CategoryInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/photo": {
+      "post": {
+        "summary": "Validar JPG/PNG de hasta 5 MB y guardar foto JPEG normalizada con su referencia",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "La foto supera el límite"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPG/PNG real; hasta 5 MB, 8000 px por lado y 16 megapíxeles. Salida JPEG hasta 1200 px y 2 MB."
+                  },
+                  "revision": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "file",
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Quitar foto usando revisión actual; elimina bytes no referenciados",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/{id}/photo": {
+      "post": {
+        "summary": "Validar JPG/PNG de hasta 5 MB y guardar foto JPEG normalizada con su referencia",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "La foto supera el límite"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "file": {
+                    "type": "string",
+                    "format": "binary",
+                    "description": "JPG/PNG real; hasta 5 MB, 8000 px por lado y 16 megapíxeles. Salida JPEG hasta 1200 px y 2 MB."
+                  },
+                  "revision": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "file",
+                  "revision"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "summary": "Quitar foto usando revisión actual; elimina bytes no referenciados",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ingredient"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/photos/{photoId}": {
+      "get": {
+        "summary": "Leer foto asociada a un registro autorizado; no es un archivo público",
+        "tags": [
+          "Fotos"
+        ],
+        "parameters": [
+          {
+            "name": "photoId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Foto con autorización vigente, Cache-Control: no-store y nosniff",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada o código duplicado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{productId}/options": {
+      "get": {
+        "summary": "Preferencias sin recargo; GESTIONAR_CATALOGO en todas las sucursales activas. Editar crea una configuracion nueva y pausa la anterior para conservar historia.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "409": {
+            "description": "El pedido cambio; actualizar"
+          }
+        }
+      },
+      "post": {
+        "summary": "Preferencias sin recargo; GESTIONAR_CATALOGO en todas las sucursales activas. Editar crea una configuracion nueva y pausa la anterior para conservar historia.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "409": {
+            "description": "El pedido cambio; actualizar"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{productId}/options/{optionId}": {
+      "put": {
+        "summary": "Preferencias sin recargo; GESTIONAR_CATALOGO en todas las sucursales activas. Editar crea una configuracion nueva y pausa la anterior para conservar historia.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "optionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "409": {
+            "description": "El pedido cambio; actualizar"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PreferenceInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{productId}/options/{optionId}/disable": {
+      "post": {
+        "summary": "Preferencias sin recargo; GESTIONAR_CATALOGO en todas las sucursales activas. Editar crea una configuracion nueva y pausa la anterior para conservar historia.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "productId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "optionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "409": {
+            "description": "El pedido cambio; actualizar"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{productId}/sale-setup": {
+      "put": {
+        "summary": "Preparar venta por unidad o por receta. Sesion, CSRF y gestion global del catalogo. DIRECTA exige ingrediente activo y cantidad positiva. Crea una composicion interna versionada; conserva consumos previos. Cambiar a RECETA retira el vinculo directo.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Product"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SaleSetup"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/{id}/presentations": {
+      "get": {
+        "summary": "Presentaciones y unidad base de insumo activo. Permiso RECIBIR_COMPRA o VER_CATALOGO.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresentationData"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        }
+      },
+      "post": {
+        "summary": "Agregar presentacion con factor explicitamente configurado. Gestion global de catalogo y CSRF. No modifica cantidades ni costos del inventario.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PresentationData"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PresentationInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/creation": {
+      "get": {
+        "description": "Recovery by the stable unique product code. Requires global catalog management and selected branch. Returns existing or archived status without creating inventory. The client keeps the code unchanged after an uncertain response; the unique code prevents another initial stock entry.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "code",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 40
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Original product found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductCreationState"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found yet; retain the same code if retrying"
+          },
+          "401": {
+            "description": "Authentication required"
+          },
+          "403": {
+            "description": "Global catalog permission or selected branch missing"
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/categories/{id}": {
+      "delete": {
+        "summary": "Eliminar una categoria vacia",
+        "tags": [
+          "Ingredientes"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision desactualizada, registro con dependencias, existencias, deuda o acceso protegido"
+          },
+          "204": {
+            "description": "Eliminacion confirmada; se conserva el historial cuando corresponde"
+          }
+        },
+        "description": "GESTIONAR_CATALOGO global. Rechaza registros vinculados incluso inactivos o archivados. La eliminacion queda auditada."
+      }
+    },
+    "/api/v1/catalog/{branchId}/categories/{id}": {
+      "delete": {
+        "summary": "Eliminar una categoria vacia",
+        "tags": [
+          "Catálogo"
+        ],
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Obtener el token de /api/v1/auth/csrf conservando la misma cookie."
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Datos o tipos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Acceso ausente o vencido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso, sucursal seleccionada o CSRF inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro fuera del alcance o inexistente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revision desactualizada, registro con dependencias, existencias, deuda o acceso protegido"
+          },
+          "204": {
+            "description": "Eliminacion confirmada; se conserva el historial cuando corresponde"
+          }
+        },
+        "description": "Global catalog permission and CSRF. Rejects categories containing any non-archived product, even an inactive one. Empty categories are deleted physically. Categories referenced only by archived products are deactivated and disappear from selectors, retaining historical products, recipes and sales. The category row lock and shared validation lock serialize concurrent product creation."
+      }
+    },
+    "/api/v1/ingredients/{branchId}/{id}/presentations/{presentationId}": {
+      "delete": {
+        "summary": "Eliminar una presentacion de compra sin uso",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "name": "presentationId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Revision desactualizada, registro con dependencias, existencias, deuda o acceso protegido"
+          },
+          "204": {
+            "description": "Eliminacion confirmada; se conserva el historial cuando corresponde"
+          }
+        },
+        "description": "GESTIONAR_CATALOGO global. Rechaza presentaciones utilizadas en compras y la ultima presentacion de factor 1 en la unidad base."
+      }
+    },
+    "/api/v1/ingredients/{branchId}/options/enabled": {
+      "put": {
+        "summary": "Configurar preguntas del pedido (gestión global del catálogo)",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnabledInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Configuración modificada por otra operación"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválido"
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/options/groups": {
+      "post": {
+        "summary": "Configurar preguntas del pedido (gestión global del catálogo)",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Configuración modificada por otra operación"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválido"
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/options/groups/{groupId}": {
+      "put": {
+        "summary": "Configurar preguntas del pedido (gestión global del catálogo)",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuestionInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Configuración modificada por otra operación"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválido"
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/options/groups/{groupId}/disable": {
+      "post": {
+        "summary": "Configurar preguntas del pedido (gestión global del catálogo)",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "in": "path",
+            "name": "groupId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EnabledInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Configuración guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPreferences"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Configuración modificada por otra operación"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválido"
+          }
+        }
+      }
+    },
+    "/api/v1/ingredients/{branchId}/pricing": {
+      "get": {
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Configuración de precio",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPricing"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProductPricing"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Precio guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProductPricing"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Revisión desactualizada"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválido"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/recipes/{recipeId}/copy": {
+      "parameters": [
+        {
+          "name": "branchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "recipeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "post": {
+        "description": "Global catalog management and CSRF. Copies selected saved recipe into a new draft; does not edit historical published ingredients. Rejects if a different draft already exists. Reopens selected draft without overwriting it.",
+        "responses": {
+          "200": {
+            "description": "Editable recipe",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Recipe"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Resolve existing draft first"
+          }
+        }
+      }
+    },
+    "/api/v1/catalog/{branchId}/products/{id}/recipes/{recipeId}/archive": {
+      "parameters": [
+        {
+          "name": "branchId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "id",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        },
+        {
+          "name": "recipeId",
+          "in": "path",
+          "required": true,
+          "schema": {
+            "type": "string"
+          }
+        }
+      ],
+      "delete": {
+        "description": "Global catalog management and CSRF. Removes draft/retired recipe from usual saved-version list by metadata, preserves historical rows and references. In-use published recipe must be replaced first.",
+        "parameters": [
+          {
+            "name": "revision",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Archived"
+          },
+          "400": {
+            "description": "Recipe still in use"
+          },
+          "409": {
+            "description": "Changed revision"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "Decimal": {
+        "type": "string",
+        "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+        "description": "Decimal exacto con punto, nunca número JSON; escala validada por el servidor."
+      },
+      "Category": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ]
+      },
+      "Product": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "offered": {
+            "type": "boolean"
+          },
+          "price": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "description": "Decimal exacto con punto, nunca número JSON; escala validada por el servidor.",
+            "nullable": true
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "priceRevision": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "recipeVersion": {
+            "type": "integer",
+            "nullable": true
+          },
+          "saleMode": {
+            "type": "string",
+            "enum": [
+              "RECETA",
+              "DIRECTA"
+            ]
+          },
+          "directIngredientId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "directQuantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "description": "Decimal exacto con punto, nunca número JSON; escala validada por el servidor.",
+            "nullable": true
+          },
+          "publishedRecipeId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "variablePrice": {
+            "type": "boolean"
+          },
+          "maximumPrice": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "categoryId",
+          "active",
+          "configured",
+          "offered",
+          "revision"
+        ]
+      },
+      "ProductPage": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            }
+          },
+          "canManage": {
+            "type": "boolean"
+          },
+          "canPrice": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total",
+          "canManage",
+          "canPrice"
+        ]
+      },
+      "ProductInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40,
+            "description": "Opcional al crear; obligatorio al editar. Se genera uno si se omite al crear."
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "name",
+          "categoryId",
+          "active"
+        ]
+      },
+      "CreateProduct": {
+        "type": "object",
+        "properties": {
+          "product": {
+            "$ref": "#/components/schemas/ProductInput"
+          },
+          "price": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "saleMode": {
+            "type": "string",
+            "enum": [
+              "RECETA",
+              "DIRECTA"
+            ],
+            "default": "RECETA"
+          },
+          "direct": {
+            "$ref": "#/components/schemas/DirectProduct"
+          }
+        },
+        "required": [
+          "product",
+          "price"
+        ],
+        "description": "RECETA keeps the preparation workflow. DIRECTA requires direct, creates or links inventory and discounts one unit on each sale. A manual recipe is not required. Product, price, mapping and optional real initial stock commit together."
+      },
+      "PriceInput": {
+        "type": "object",
+        "properties": {
+          "price": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "offered": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "price",
+          "offered"
+        ]
+      },
+      "CategoryInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "Choice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "symbol": {
+            "type": "string",
+            "nullable": true
+          },
+          "decimals": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "decimals"
+        ]
+      },
+      "Ingredient": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "categoryName": {
+            "type": "string"
+          },
+          "unitId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "nature": {
+            "type": "string",
+            "enum": [
+              "CRUDO",
+              "ELABORADO",
+              "ENVASE",
+              "BEBIDA"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "costPending": {
+            "type": "boolean"
+          },
+          "stockControl": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL",
+              "SIN_CONTROL"
+            ],
+            "description": "Política por ingrediente para todos sus productos. AUTOMATICO: compras suman y ventas descuentan; MANUAL: compras suman, ventas no descuentan; SIN_CONTROL: compras solo registran importes. Cambiar no reescribe existencias ni documentos anteriores."
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "categoryId",
+          "unitId",
+          "unit",
+          "nature",
+          "active",
+          "revision",
+          "costPending",
+          "stockControl"
+        ]
+      },
+      "IngredientInput": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 40
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 150
+          },
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "categoryId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "unitId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "nature": {
+            "type": "string",
+            "enum": [
+              "CRUDO",
+              "ELABORADO",
+              "ENVASE",
+              "BEBIDA"
+            ]
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "stockControl": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL",
+              "SIN_CONTROL"
+            ],
+            "description": "Política por ingrediente para todos sus productos. AUTOMATICO: compras suman y ventas descuentan; MANUAL: compras suman, ventas no descuentan; SIN_CONTROL: compras solo registran importes. Cambiar no reescribe existencias ni documentos anteriores. Al omitirlo conserva el valor al editar; creación usa AUTOMATICO."
+          }
+        },
+        "required": [
+          "name",
+          "categoryId",
+          "unitId",
+          "nature",
+          "active"
+        ]
+      },
+      "IngredientPage": {
+        "type": "object",
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Ingredient"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total"
+        ]
+      },
+      "IngredientOptions": {
+        "type": "object",
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            }
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Choice"
+            }
+          }
+        },
+        "required": [
+          "categories",
+          "units"
+        ]
+      },
+      "LineInput": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Cantidad neta por porción en la unidad BASE del ingrediente, con hasta seis decimales. La interfaz permite escribir g para kg o ml para L y normaliza antes de guardar. No cambia el ingrediente ni su unidad. La merma sigue calculando la cantidad bruta en V3."
+          },
+          "waste": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "modality": {
+            "type": "string",
+            "enum": [
+              "TODAS",
+              "SALON",
+              "PARA_LLEVAR"
+            ]
+          }
+        },
+        "required": [
+          "ingredientId",
+          "quantity",
+          "waste",
+          "modality"
+        ]
+      },
+      "RecipeLine": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "nature": {
+            "type": "string"
+          },
+          "ingredientActive": {
+            "type": "boolean"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Cantidad neta por porción en la unidad BASE del ingrediente, con hasta seis decimales. La interfaz permite escribir g para kg o ml para L y normaliza antes de guardar. No cambia el ingrediente ni su unidad. La merma sigue calculando la cantidad bruta en V3."
+          },
+          "waste": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "gross": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "modality": {
+            "type": "string"
+          },
+          "costPending": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ingredientId",
+          "name",
+          "unit",
+          "quantity",
+          "waste",
+          "gross",
+          "modality",
+          "ingredientActive",
+          "costPending"
+        ]
+      },
+      "Recipe": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "BORRADOR",
+              "PUBLICADA",
+              "RETIRADA"
+            ]
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecipeLine"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "state",
+          "revision",
+          "lines"
+        ]
+      },
+      "RecipeInput": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "nullable": true,
+            "maxLength": 2000
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LineInput"
+            },
+            "maxItems": 80
+          }
+        },
+        "required": [
+          "revision",
+          "lines"
+        ]
+      },
+      "PublishInput": {
+        "type": "object",
+        "properties": {
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "required": [
+          "revision"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "status",
+          "detail"
+        ]
+      },
+      "PreferenceInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PREFERENCIA",
+              "OMITIR",
+              "EXTRA",
+              "SUSTITUIR"
+            ]
+          },
+          "exclusiveGroup": {
+            "type": "string",
+            "nullable": true,
+            "enum": [
+              "CORTE",
+              null
+            ]
+          },
+          "ingredientId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "description": "Decimal exacto con punto, nunca número JSON; escala validada por el servidor.",
+            "nullable": true
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]*$"
+          },
+          "replacedIngredientId": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]*$"
+          }
+        },
+        "required": [
+          "name",
+          "kind"
+        ],
+        "description": "PREFERENCIA conserva la receta, OMITIR retira un ingrediente, EXTRA agrega cantidad y SUSTITUIR retira toda la cantidad del ingrediente original para la modalidad y agrega quantity del nuevo. SUSTITUIR exige groupId de selección única y replacedIngredientId; no tiene recargo."
+      },
+      "PreferenceItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "PREFERENCIA",
+              "OMITIR",
+              "EXTRA",
+              "SUSTITUIR"
+            ]
+          },
+          "exclusiveGroup": {
+            "type": "string",
+            "nullable": true
+          },
+          "ingredientId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "ingredientName": {
+            "type": "string",
+            "nullable": true
+          },
+          "unit": {
+            "type": "string",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "description": "Decimal exacto con punto, nunca número JSON; escala validada por el servidor.",
+            "nullable": true
+          },
+          "active": {
+            "type": "boolean"
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "replacedIngredientId": {
+            "type": "string",
+            "nullable": true
+          },
+          "replacedIngredientName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "exclusiveGroup",
+          "ingredientId",
+          "ingredientName",
+          "unit",
+          "quantity",
+          "active"
+        ]
+      },
+      "ProductPreferences": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/PreferenceItem"
+            }
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuestionGroup"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "options"
+        ]
+      },
+      "SaleSetup": {
+        "type": "object",
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "RECETA",
+              "DIRECTA"
+            ]
+          },
+          "ingredientId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "description": "Decimal exacto con punto, nunca número JSON; escala validada por el servidor.",
+            "nullable": true
+          },
+          "revision": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "publishedRecipeId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true
+          }
+        },
+        "required": [
+          "mode",
+          "revision",
+          "publishedRecipeId"
+        ]
+      },
+      "PresentationInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "unitId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "factor": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "name",
+          "unitId",
+          "factor"
+        ]
+      },
+      "Presentation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unitId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "factor": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "unitId",
+          "unit",
+          "factor"
+        ]
+      },
+      "PresentationData": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "baseUnit": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 100,
+            "items": {
+              "$ref": "#/components/schemas/Presentation"
+            }
+          },
+          "units": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "$ref": "#/components/schemas/Id"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "symbol": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "canManage": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ingredientId",
+          "name",
+          "baseUnit",
+          "items",
+          "units",
+          "canManage"
+        ]
+      },
+      "DirectProduct": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "type": "string",
+            "nullable": true
+          },
+          "nature": {
+            "type": "string",
+            "enum": [
+              "BEBIDA",
+              "ELABORADO"
+            ],
+            "default": "BEBIDA"
+          },
+          "initialQuantity": {
+            "type": "string",
+            "nullable": true
+          },
+          "unitCost": {
+            "type": "string",
+            "nullable": true
+          },
+          "costKnown": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "True confirms the supplied cost, including a genuinely free zero; false requires zero and leaves valuation pending. Omitted legacy values infer positive as known and zero as pending."
+          },
+          "stockControl": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL",
+              "SIN_CONTROL"
+            ],
+            "description": "Política por ingrediente para todos sus productos. AUTOMATICO: compras suman y ventas descuentan; MANUAL: compras suman, ventas no descuentan; SIN_CONTROL: compras solo registran importes. Cambiar no reescribe existencias ni documentos anteriores."
+          }
+        },
+        "description": "For DIRECTA: bind an existing ingredient, or create a unit item. Initial quantity/cost are optional and only apply to a newly created item. Real initial quantities use the stock ledger in the same transaction."
+      },
+      "ProductCreationState": {
+        "type": "object",
+        "required": [
+          "id",
+          "archived"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "archived": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QuestionGroup": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "minimum",
+          "maximum",
+          "active"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 60
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "maximum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "active": {
+            "type": "boolean"
+          }
+        }
+      },
+      "QuestionInput": {
+        "type": "object",
+        "required": [
+          "name",
+          "minimum",
+          "maximum",
+          "revision"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60
+          },
+          "minimum": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 8
+          },
+          "maximum": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 8
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "EnabledInput": {
+        "type": "object",
+        "required": [
+          "enabled",
+          "revision"
+        ],
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "ProductPricing": {
+        "type": "object",
+        "required": [
+          "price",
+          "variable",
+          "quickPrices",
+          "offered",
+          "revision"
+        ],
+        "properties": {
+          "price": {
+            "type": "string"
+          },
+          "variable": {
+            "type": "boolean"
+          },
+          "minimum": {
+            "type": "string",
+            "nullable": true
+          },
+          "maximum": {
+            "type": "string",
+            "nullable": true
+          },
+          "quickPrices": {
+            "type": "array",
+            "maxItems": 8,
+            "items": {
+              "type": "string"
+            }
+          },
+          "offered": {
+            "type": "boolean"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "description": "Precio local. Variable exige mínimo positivo, máximo>=mínimo y 1..8 botones distintos dentro del rango; importes exactos con hasta dos decimales. El rango autoriza también importes intermedios. revision 0 identifica precio aún no configurado. Guardar exige GESTIONAR_PRECIOS; ofrecer en una sucursal aún no configurada conserva la gestión global."
+      }
+    }
+  }
+}

@@ -1,0 +1,513 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Documentos, tickets y menú de Alvaro Rosticería",
+    "version": "1.0.0"
+  },
+  "paths": {
+    "/api/v1/admin/business/{branch}/ticket": {
+      "get": {
+        "summary": "Consultar diseño del ticket",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branch",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento consultado o guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválidos"
+          },
+          "409": {
+            "description": "Revisión desactualizada"
+          }
+        },
+        "description": "Sesión y sucursal seleccionada. GESTIONAR_USUARIOS y catálogo global; PUT requiere CSRF y revisión vigente."
+      },
+      "put": {
+        "summary": "Guardar diseño con revisión optimista y CSRF",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branch",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento consultado o guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Config"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválidos"
+          },
+          "409": {
+            "description": "Revisión desactualizada"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "style",
+                  "revision"
+                ],
+                "properties": {
+                  "style": {
+                    "$ref": "#/components/schemas/TicketStyle"
+                  },
+                  "revision": {
+                    "type": "string",
+                    "pattern": "^[0-9]+$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "description": "Sesión y sucursal seleccionada. GESTIONAR_USUARIOS y catálogo global; PUT requiere CSRF y revisión vigente."
+      }
+    },
+    "/api/v1/catalog/{branch}/printed-menu": {
+      "get": {
+        "summary": "Catálogo publicado y precios vigentes para menú, sin costos ni stock",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branch",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento consultado o guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PrintedMenu"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválidos"
+          },
+          "409": {
+            "description": "Revisión desactualizada"
+          }
+        },
+        "description": "Sesión y sucursal seleccionada. GESTIONAR_PRECIOS en el local; lectura sin modificar catálogo."
+      }
+    },
+    "/api/v1/reports/counter/{branchId}/tickets": {
+      "get": {
+        "summary": "Todos los tickets, incluidos anulados, paginados por fecha y número",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Días inclusivos en Bolivia, máximo 366; páginas de 24; número diario exacto o referencia parcial."
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Días inclusivos en Bolivia, máximo 366; páginas de 24; número diario exacto o referencia parcial."
+          },
+          {
+            "in": "query",
+            "name": "number",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Días inclusivos en Bolivia, máximo 366; páginas de 24; número diario exacto o referencia parcial."
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "description": "Días inclusivos en Bolivia, máximo 366; páginas de 24; número diario exacto o referencia parcial."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento consultado o guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketPage"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválidos"
+          },
+          "409": {
+            "description": "Revisión desactualizada"
+          }
+        },
+        "description": "Sesión y sucursal seleccionada. VER_MARGENES_UTILIDAD en el local. No incluye costos ni stock. Los documentos originales no se alteran."
+      }
+    },
+    "/api/v1/reports/counter/{branchId}/tickets/{key}": {
+      "get": {
+        "summary": "Ticket original completo y estado actual de su venta",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Documento consultado o guardado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TicketDetail"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión requerida"
+          },
+          "403": {
+            "description": "Permiso, sucursal o CSRF inválidos"
+          },
+          "409": {
+            "description": "Revisión desactualizada"
+          }
+        },
+        "description": "Sesión y sucursal seleccionada. VER_MARGENES_UTILIDAD en el local. No incluye costos ni stock. Los documentos originales no se alteran."
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "TicketStyle": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "welcome": {
+            "type": "string"
+          },
+          "footer": {
+            "type": "string"
+          },
+          "extra": {
+            "type": "string"
+          },
+          "paper": {
+            "type": "string",
+            "enum": [
+              "58",
+              "80"
+            ]
+          },
+          "showLogo": {
+            "type": "boolean"
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showPhone": {
+            "type": "boolean"
+          },
+          "longDate": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "logo": {
+            "type": "string",
+            "enum": [
+              "ALVARO_V1"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "welcome",
+          "footer",
+          "extra",
+          "paper",
+          "showLogo",
+          "showAddress",
+          "showPhone",
+          "longDate"
+        ]
+      },
+      "Config": {
+        "type": "object",
+        "required": [
+          "style",
+          "revision"
+        ],
+        "properties": {
+          "style": {
+            "$ref": "#/components/schemas/TicketStyle"
+          },
+          "revision": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "MenuItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "category",
+          "price"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "nullable": true
+          },
+          "category": {
+            "type": "string"
+          },
+          "price": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "variable": {
+            "type": "boolean"
+          },
+          "minimum": {
+            "type": "string",
+            "nullable": true
+          },
+          "maximum": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "PrintedMenu": {
+        "type": "object",
+        "required": [
+          "businessName",
+          "branchName",
+          "address",
+          "generatedAt",
+          "items"
+        ],
+        "properties": {
+          "businessName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 10000,
+            "items": {
+              "$ref": "#/components/schemas/MenuItem"
+            }
+          }
+        }
+      },
+      "SaleTicket": {
+        "type": "object",
+        "required": [
+          "key",
+          "number",
+          "issuedAt",
+          "total",
+          "status"
+        ],
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "number": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ABIERTA",
+              "CERRADA",
+              "CANCELADA"
+            ]
+          }
+        }
+      },
+      "TicketPage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/components/schemas/SaleTicket"
+            }
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "enum": [
+              24
+            ]
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        }
+      },
+      "TicketDetail": {
+        "type": "object",
+        "required": [
+          "ticket",
+          "status"
+        ],
+        "properties": {
+          "ticket": {
+            "$ref": "./counter.openapi.json#/components/schemas/Receipt"
+          },
+          "status": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ]
+}

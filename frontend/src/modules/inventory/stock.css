@@ -1,0 +1,190 @@
+.stock-content {
+  max-width: 1500px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.cost-period {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.cost-period .field {
+  min-width: 0;
+  flex: 0 1 18rem;
+}
+.cost-period label {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+.cost-period input {
+  min-height: 3.5rem;
+  width: 100%;
+  max-width: 100%;
+  border: 1px solid #b9ada1;
+  border-radius: 0.8rem;
+  padding: 0.7rem;
+  background: white;
+  font: inherit;
+  color: inherit;
+}
+.stock-content h1 {
+  font-size: 1.65rem;
+  margin-bottom: 0.6rem;
+}
+.stock-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.stock-heading h1 {
+  margin-bottom: 0.4rem;
+}
+.stock-search {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.stock-search .field {
+  flex: 1;
+  min-width: 220px;
+  margin: 0;
+}
+.stock-search input:not([type="checkbox"]) {
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid #b9b0a1;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  background: white;
+}
+.stock-search label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.4rem;
+}
+.stock-content .button {
+  max-width: 100%;
+  white-space: normal;
+}
+.stock-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1.25rem;
+  margin: 1rem 0;
+}
+.stock-card {
+  border: 1px solid #ded8cc;
+  border-radius: 1.1rem;
+  overflow: hidden;
+  background: white;
+}
+.stock-photo {
+  height: 160px;
+  background: #f5f1e9;
+  display: grid;
+  place-items: center;
+  color: #66604f;
+}
+.stock-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stock-photo > svg {
+  width: 44px;
+  height: 44px;
+}
+.stock-card-body {
+  padding: 1.2rem;
+}
+.stock-card h2 {
+  font-size: 1.2rem;
+  margin: 0.5rem 0;
+}
+.stock-amount {
+  font-size: 2rem;
+  font-weight: 750;
+  color: #224932;
+  margin: 0.8rem 0;
+}
+.stock-amount span {
+  font-size: 1rem;
+}
+.stock-card-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 0.8rem;
+}
+@media (max-width: 600px) {
+  .stock-heading {
+    align-items: start;
+    flex-direction: column;
+  }
+  .stock-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+.inventory-tools {
+  overflow-wrap: anywhere;
+}
+.inventory-tool-form {
+  max-width: 800px;
+  background: white;
+  padding: 1.2rem;
+  border: 1px solid #ded8cc;
+  border-radius: 1rem;
+  margin: 1.4rem 0;
+}
+.inventory-tool-form fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.inventory-tool-form legend {
+  font-size: 1.2rem;
+  font-weight: 750;
+  margin-bottom: 1rem;
+}
+.inventory-tools input,
+.inventory-tools select,
+.inventory-tools textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0.7rem;
+  border: 1px solid #b9b0a1;
+  border-radius: 0.6rem;
+  font: inherit;
+  background: white;
+}
+.inventory-tools label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.5rem;
+}
+.inventory-history {
+  display: grid;
+  gap: 1rem;
+  margin: 1.5rem 0;
+}
+.purchase-inline,
+.purchase-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+}
+.purchase-inline input {
+  flex: 1;
+  min-width: min(100%, 180px);
+}
+.purchase-actions {
+  margin: 1rem 0;
+}

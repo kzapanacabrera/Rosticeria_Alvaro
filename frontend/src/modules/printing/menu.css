@@ -1,0 +1,158 @@
+.restaurant-menu {
+  background: #161615;
+  color: #fff2d5;
+  max-width: 900px;
+  padding: 2rem 2.3rem;
+  margin: 1.5rem auto;
+  border: 2px solid #e8c53a;
+  outline: 8px solid #161615;
+  box-shadow: 0 12px 36px #20180f33;
+  font-family: Arial, sans-serif;
+}
+.restaurant-menu header {
+  text-align: center;
+  position: relative;
+  padding-bottom: 1.8rem;
+  min-height: 160px;
+}
+.restaurant-logo {
+  width: 118px;
+  height: 118px;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+}
+.restaurant-chicken {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 28%;
+  height: 148px;
+  object-fit: contain;
+}
+.restaurant-menu header h2 {
+  color: #fff9e9;
+  font-family: Georgia, serif;
+  font-size: 2.7rem;
+  letter-spacing: 0.05em;
+  margin: 0.3rem 0;
+}
+.restaurant-menu header p,
+.restaurant-menu header span {
+  color: #f3ca33;
+}
+.menu-columns {
+  columns: 2;
+  column-gap: 2rem;
+}
+.menu-columns section {
+  break-inside: auto;
+  margin-bottom: 1.6rem;
+}
+.menu-columns h3 {
+  color: #ffe051;
+  background: #a92a1e;
+  border-top: 1px solid #e8c53a;
+  border-bottom: 1px solid #e8c53a;
+  padding: 0.5rem 0.7rem;
+  text-transform: uppercase;
+  font-size: 1.05rem;
+  break-after: avoid;
+}
+.menu-item {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  justify-content: space-between;
+  margin: 1rem 0;
+  break-inside: avoid;
+}
+.menu-item h4 {
+  color: #fff5d9;
+  margin: 0;
+  font-size: 1rem;
+}
+.menu-item p {
+  font-size: 0.85rem;
+  line-height: 1.5;
+  color: #d4cdbd;
+  margin: 0.3rem 0;
+}
+.menu-item strong {
+  white-space: nowrap;
+  color: #ffe05a;
+  font-size: 1.05rem;
+}
+.restaurant-menu footer {
+  text-align: center;
+  border-top: 1px solid #807229;
+  padding-top: 1rem;
+  color: #eee0ba;
+  font-size: 0.85rem;
+}
+.restaurant-menu footer small {
+  font-size: 0.7rem;
+}
+@media (max-width: 620px) {
+  .restaurant-menu {
+    padding: 1.3rem;
+  }
+  .menu-columns {
+    columns: 1;
+  }
+  .restaurant-menu header h2 {
+    font-size: 2rem;
+  }
+  .restaurant-chicken {
+    width: 25%;
+    height: 100px;
+  }
+}
+@media print {
+  @page restaurant {
+    size: A4;
+    margin: 12mm;
+  }
+  body:has(.restaurant-menu) {
+    background: #161615;
+  }
+  body:has(.restaurant-menu) .app-header,
+  body:has(.restaurant-menu) .skip-link,
+  body:has(.restaurant-menu) .catalog-nav,
+  body:has(.restaurant-menu) .work-page > h1,
+  body:has(.restaurant-menu) .work-page > p,
+  body:has(.restaurant-menu) .print-actions {
+    display: none !important;
+  }
+  .restaurant-menu {
+    page: restaurant;
+    max-width: none;
+    margin: 0;
+    padding: 7mm;
+    outline: 0;
+    box-shadow: none;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .restaurant-menu header {
+    break-inside: avoid;
+  }
+  .restaurant-menu .menu-columns {
+    columns: 2;
+  }
+  body:has(.restaurant-menu) .content {
+    margin: 0;
+    padding: 0;
+    max-width: none;
+  }
+  .restaurant-menu footer {
+    break-inside: avoid;
+  }
+}
+
+.restaurant-menu {
+  overflow-wrap: anywhere;
+}
+.menu-item > div {
+  min-width: 0;
+}

@@ -1,0 +1,216 @@
+.expense-content {
+  max-width: 1180px;
+  display: grid;
+  gap: 26px;
+}
+.expense-content nav {
+  display: flex;
+  gap: 18px;
+  flex-wrap: wrap;
+  font-size: 0.85rem;
+  color: #793820;
+  font-weight: 650;
+}
+.expense-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+}
+.expense-heading h1 {
+  font-size: 1.8rem;
+  margin: 8px 0;
+}
+.expense-heading h2 {
+  font-size: 1.15rem;
+}
+.expense-form-section,
+.expense-list {
+  background: white;
+  padding: 26px;
+  border: 1px solid #ded8cc;
+  border-radius: 18px;
+  display: grid;
+  gap: 20px;
+}
+.expense-form-section h2 {
+  font-size: 1.2rem;
+}
+.expense-form fieldset {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.expense-form .field {
+  margin: 0;
+}
+.expense-form input,
+.expense-form select {
+  width: 100%;
+  min-width: 0;
+}
+.expense-form select {
+  font: inherit;
+  font-size: 0.9rem;
+  min-height: 58px;
+  padding: 12px;
+  border: 1px solid #b2a99b;
+  background: white;
+  border-radius: 10px;
+}
+.expense-wide {
+  grid-column: 1/-1;
+}
+.expense-review {
+  display: grid;
+  gap: 20px;
+}
+.expense-review dl {
+  margin: 0;
+}
+.expense-review dl div {
+  display: flex;
+  gap: 20px;
+  padding: 12px 0;
+  border-bottom: 1px solid #eee9df;
+  justify-content: space-between;
+}
+.expense-review dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+  max-width: 65%;
+}
+.expense-review p {
+  font-size: 0.85rem;
+  color: #666057;
+}
+.expense-actions {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.expense-confirmed {
+  background: #edf3e7;
+  border: 1px solid #bdcbb1;
+  border-radius: 16px;
+  padding: 26px;
+  display: flex;
+  gap: 18px;
+  align-items: start;
+  flex-wrap: wrap;
+}
+.expense-confirmed > div {
+  flex: 1;
+  min-width: 180px;
+}
+.expense-confirmed h2 {
+  font-size: 1.2rem;
+}
+.expense-confirmed p {
+  margin-top: 8px;
+  font-size: 0.85rem;
+}
+.expense-list ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+  display: grid;
+}
+.expense-list li {
+  padding: 20px 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid #eee9df;
+}
+.expense-list li > div {
+  min-width: 0;
+}
+.expense-list li strong {
+  overflow-wrap: anywhere;
+}
+.expense-list li > strong {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.expense-list li p {
+  font-size: 0.85rem;
+  color: #666057;
+  margin-top: 5px;
+}
+.expense-list li small {
+  display: block;
+  font-size: 0.75rem;
+  color: #666057;
+  margin-top: 5px;
+}
+.expense-empty {
+  padding: 28px;
+  background: #faf8f3;
+  border-radius: 10px;
+}
+.expense-note {
+  font-size: 0.75rem;
+}
+.expense-content > * {
+  min-width: 0;
+}
+.expense-content :is(h1, h2, h3, p, small, dd) {
+  overflow-wrap: anywhere;
+}
+.expense-form label {
+  display: block;
+  margin-bottom: 8px;
+  font-weight: 650;
+  font-size: 0.85rem;
+}
+.expense-form input {
+  min-height: 58px;
+  padding: 12px;
+  border: 1px solid #b2a99b;
+  background: white;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 0.9rem;
+}
+@media (max-width: 600px) {
+  .expense-heading {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .expense-heading h1 {
+    font-size: 1.5rem;
+  }
+  .expense-form fieldset {
+    grid-template-columns: 1fr;
+  }
+  .expense-form-section,
+  .expense-list {
+    padding: 18px;
+  }
+  .expense-list li {
+    flex-direction: column;
+    align-items: start;
+    gap: 10px;
+  }
+  .expense-actions .button {
+    width: 100%;
+  }
+  .expense-review dl div {
+    flex-wrap: wrap;
+  }
+  .expense-review dd {
+    max-width: 100%;
+    text-align: left;
+  }
+  .expense-confirmed .button {
+    width: 100%;
+  }
+}

@@ -1,0 +1,21 @@
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 32px 0;
+}
+.pager span {
+  font-size: 0.8rem;
+}
+@media (max-width: 700px) {
+  .pager {
+    gap: 12px;
+  }
+  .pager span {
+    order: 3;
+    width: 100%;
+    text-align: center;
+  }
+}

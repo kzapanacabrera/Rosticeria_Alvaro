@@ -1,0 +1,81 @@
+.payment-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.payment-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  background: var(--color-background, #f5f6f3);
+  padding: 1rem;
+  border-radius: 1rem;
+}
+.payment-summary strong {
+  font-size: 1.35rem;
+  overflow-wrap: anywhere;
+}
+.admin-records {
+  list-style: none;
+  padding: 0;
+}
+.admin-records > li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #dce3dc;
+  padding: 1.2rem 0;
+  overflow-wrap: anywhere;
+}
+.recorded-action {
+  margin: 1.5rem 0;
+  max-width: 60rem;
+}
+.recorded-action fieldset {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+}
+.recorded-action .field {
+  margin-bottom: 1.2rem;
+}
+.recorded-action input,
+.recorded-action select,
+.recorded-action textarea {
+  width: 100%;
+  max-width: 100%;
+  min-height: 3rem;
+}
+.business-fields {
+  border: 0;
+  padding: 0;
+  min-width: 0;
+  max-width: 44rem;
+}
+.business-fields .field {
+  margin-bottom: 1.2rem;
+}
+.business-fields input {
+  width: 100%;
+  min-height: 3rem;
+}
+.work-page > h1 {
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.2;
+  margin: 1.5rem 0 1rem;
+}
+.recorded-action textarea {
+  border: 1px solid #b9ada1;
+  border-radius: 0.8rem;
+  padding: 0.9rem;
+  font: inherit;
+  background: #fff;
+  color: inherit;
+}
+.recorded-action textarea {
+  min-height: 6rem;
+}

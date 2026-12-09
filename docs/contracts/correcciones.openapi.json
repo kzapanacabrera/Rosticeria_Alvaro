@@ -1,0 +1,1191 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SpiedoPOS cost confirmations and administrative corrections",
+    "version": "1.1.0",
+    "description": "V112-V114. BIGINT and NUMERIC are JSON strings. Branch and actor come from the current authenticated session. CSRF protects every mutation. Same UUID and content recover the original document. Changes never edit an applied migration, received purchase, historical payment or closed cash turn. See ADR 0007 for valuation and rounding. V121: explicit cash-box, QR-box, bank-external and cash-external recoveries; optional private uploaded evidence. No duplicate money movements. REGISTRO cannot omit an internal open/pending source."
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/api/v1/stock/{branchId}/costs": {
+      "get": {
+        "description": "AJUSTAR_INVENTARIO + VER_COSTOS_REALES. Up to 200 pending facts; current stock is included regardless of period. Historical confirmations supplement rather than overwrite snapshots.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PendingCost"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      },
+      "post": {
+        "description": "AJUSTAR_INVENTARIO + VER_COSTOS_REALES. Confirms one unknown cost. STOCK revalues current quantity; other kinds supplement a unique historical fact without stock effects. A zero must be explicitly confirmed.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CostInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/{branchId}/corrections/{id}": {
+      "get": {
+        "description": "RECIBIR_COMPRA + VER_COSTOS_REALES. Current balances and latest 200 corrections, retaining original totals.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchaseDetail"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      },
+      "post": {
+        "description": "RECIBIR_COMPRA + AJUSTAR_INVENTARIO + VER_COSTOS_REALES. DEVOLUCION removes available unreturned base quantity. PRECIO declares the correct full original line total before returns and verified remaining units from that purchase; changes debt and stock valuation, recognizing the used share today. No historical sale is rewritten.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/payments/administration/{branchId}/corrections/payments": {
+      "get": {
+        "description": "VER_COSTOS_REALES + VER_MARGENES_UTILIDAD. Original payments, 24 per page, including reversed indicator.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Payment"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      }
+    },
+    "/api/v1/payments/administration/{branchId}/corrections/credits": {
+      "get": {
+        "description": "VER_COSTOS_REALES + VER_MARGENES_UTILIDAD. Up to 200 current purchase credits, not automatic transfers.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Credit"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      }
+    },
+    "/api/v1/payments/administration/{branchId}/corrections/history": {
+      "get": {
+        "description": "VER_COSTOS_REALES + VER_MARGENES_UTILIDAD. Immutable reversals and supplier refunds, 24 per page.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Recovery"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      }
+    },
+    "/api/v1/payments/administration/{branchId}/corrections": {
+      "post": {
+        "description": "VER_COSTOS_REALES + VER_MARGENES_UTILIDAD + AUTORIZAR_RETIRO. REVERSE cancels the whole original administrative payment once; REFUND records actual recovery within current purchase credit. CAJA locks the open turn; BANCO records an already completed external recovery; REGISTRO requires documentary reference and does not touch the current turn. A cash payment in a still-open turn cannot be reversed by REGISTRO. Closed turns stay immutable.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/stock/{branchId}/costs/operations/{key}": {
+      "get": {
+        "description": "AJUSTAR_INVENTARIO + VER_COSTOS_REALES. Recover only this authenticated actor, branch and operation kind without repeating the write.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/{branchId}/corrections/operations/{key}": {
+      "get": {
+        "description": "RECIBIR_COMPRA + VER_COSTOS_REALES. Recover only this authenticated actor, branch and operation kind without repeating the write.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      }
+    },
+    "/api/v1/payments/administration/{branchId}/corrections/operations/{key}": {
+      "get": {
+        "description": "VER_COSTOS_REALES + VER_MARGENES_UTILIDAD. Recover only this authenticated actor, branch and operation kind without repeating the write.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Confirmed server result. Financial reads are not cacheable.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid input"
+          },
+          "401": {
+            "description": "Login required"
+          },
+          "403": {
+            "description": "Permission, selected branch or CSRF denied"
+          },
+          "404": {
+            "description": "Document or operation not found"
+          },
+          "409": {
+            "description": "Inconsistent balance, state, duplicate correction or changed UUID content"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    },
+    "schemas": {
+      "Result": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "key": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          }
+        },
+        "required": [
+          "key",
+          "kind",
+          "id"
+        ]
+      },
+      "PendingCost": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "STOCK",
+              "VENTA",
+              "MERMA",
+              "AJUSTE",
+              "PRODUCCION",
+              "COMPRA"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "ingredientId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "kind",
+          "id",
+          "ingredientId",
+          "name",
+          "unit",
+          "quantity",
+          "date"
+        ]
+      },
+      "CostInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "STOCK",
+              "VENTA",
+              "MERMA",
+              "AJUSTE",
+              "PRODUCCION",
+              "COMPRA"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "ingredientId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "unitCost": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "required": [
+          "operationId",
+          "kind",
+          "targetId",
+          "ingredientId",
+          "unitCost",
+          "reason"
+        ]
+      },
+      "PurchaseLine": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "originalQuantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "remainingQuantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "available": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "originalTotal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "currentTotal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "referenceTotal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "addsInventory": {
+            "type": "boolean",
+            "description": "Decisión congelada al recibir. False: la compra no agregó existencias y sus correcciones no las descuentan; pagos e importes conservan su efecto monetario."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "unit",
+          "originalQuantity",
+          "remainingQuantity",
+          "available",
+          "originalTotal",
+          "currentTotal",
+          "referenceTotal",
+          "addsInventory"
+        ]
+      },
+      "PurchaseCorrection": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "invoiceChange": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "inventoryChange": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "resultChange": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true
+          },
+          "costKnown": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "quantity",
+          "invoiceChange",
+          "inventoryChange",
+          "resultChange",
+          "costKnown",
+          "reason",
+          "reference",
+          "date"
+        ]
+      },
+      "PurchaseDetail": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "originalTotal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "currentTotal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "paid": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "pending": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "credit": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseLine"
+            }
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PurchaseCorrection"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "originalTotal",
+          "currentTotal",
+          "paid",
+          "pending",
+          "credit",
+          "lines",
+          "history"
+        ]
+      },
+      "PurchaseInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "DEVOLUCION",
+              "PRECIO"
+            ]
+          },
+          "lineId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true
+          },
+          "fullLineTotal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true
+          },
+          "remainingInStock": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "operationId",
+          "kind",
+          "lineId",
+          "reason"
+        ]
+      },
+      "Payment": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "mode": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string"
+          },
+          "reversed": {
+            "type": "boolean"
+          },
+          "origin": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "targetId",
+          "name",
+          "amount",
+          "mode",
+          "reference",
+          "date",
+          "reversed"
+        ]
+      },
+      "Credit": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "credit": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "purchaseLabel": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "purchaseLabel",
+          "credit"
+        ]
+      },
+      "Recovery": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "mode": {
+            "type": "string",
+            "description": "Four new origin codes when present, otherwise legacy CAJA/BANCO/REGISTRO."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "date": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "targetId",
+          "amount",
+          "mode",
+          "reason",
+          "reference",
+          "date"
+        ]
+      },
+      "PaymentInput": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "REVERSE",
+              "REFUND"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "CAJA",
+              "BANCO",
+              "REGISTRO",
+              "CASH_BOX",
+              "BANK_BOX",
+              "BANK_EXTERNAL",
+              "CASH_EXTERNAL"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "reference": {
+            "type": "string",
+            "nullable": true
+          },
+          "receiptId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "operationId",
+          "kind",
+          "targetId",
+          "mode",
+          "reason"
+        ]
+      }
+    }
+  }
+}

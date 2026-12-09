@@ -1,0 +1,2816 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SpiedoPOS — Mostrador, existencias y cierre",
+    "version": "1.1.0",
+    "description": "Decisión confirmada: venta sin login personal ni habilitación de computadora. Cualquier cliente con acceso a la aplicación puede abrir caja y registrar ventas; administración y cierre requieren sesión y permiso del local. Los POST requieren CSRF incluso siendo públicos. Cada clave de venta se reutiliza solo con el mismo contenido; ante timeout recuperar o reintentar la misma operación. El servidor recalcula precios, recetas, stock y totales. Atención directa con un medio de pago; sin descuentos, delivery ni facturación fiscal. El pago digital se confirma manualmente, sin integración bancaria. El navegador no puede confirmar salida de papel. V121: opening is physical cash counted now; same-day pre-opening treasury expenses are linked exactly once without reducing that count again. QR closure is net inflows minus outflows, and may be negative; no expected amounts are exposed before blind closure."
+  },
+  "servers": [
+    {
+      "url": "/"
+    }
+  ],
+  "paths": {
+    "/api/v1/counter/branches": {
+      "get": {
+        "summary": "Locales activos para atención sin iniciar sesión",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Branch"
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counter/{branchId}": {
+      "get": {
+        "summary": "Contexto público; no incluye actor técnico ni saldos esperados",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Context"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/counter/{branchId}/menu": {
+      "get": {
+        "summary": "Productos ofrecidos, fotos públicas y disponibilidad para una porción; no reserva stock",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Menu"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "modality",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "$ref": "#/components/schemas/Modality",
+              "default": "PARA_LLEVAR"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 48,
+              "default": 24
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/counter/{branchId}/open": {
+      "post": {
+        "summary": "Abrir caja de mostrador con importe inicial, sin identificar a una persona",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublicTurn"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OpenInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/counter/quote": {
+      "post": {
+        "summary": "Comprobar precio y receta actuales sin registrar venta ni reservar stock",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Quote"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QuoteInput"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counter/checkout": {
+      "post": {
+        "summary": "Confirmar orden, consumo V3, pago y ticket en una transacción idempotente",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Checkout"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/counter/operations/{key}": {
+      "get": {
+        "summary": "Recuperar el ticket confirmado usando la identificación opaca de la operación",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "UUID v4; reutilizar el mismo al reintentar la misma operación."
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/counter/operations/{key}/print": {
+      "post": {
+        "summary": "Solicitar original o copia persistente; no confirma papel ni repite el cobro",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrintInput"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "UUID v4; reutilizar el mismo al reintentar la misma operación."
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/counter/{branchId}/photos/{id}": {
+      "get": {
+        "summary": "Solo fotos de productos activos ofrecidos en el local",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/cash/counter": {
+      "get": {
+        "summary": "Caja del local seleccionado; requiere CERRAR_TURNO_CAJA y oculta esperados",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TurnStatus"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/cash/counter/{turnId}/close": {
+      "post": {
+        "summary": "Cerrar con cuatro conteos y el usuario autenticado; no cambia un cierre previo",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Closed"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Counts"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "turnId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/stock/{branchId}": {
+      "get": {
+        "summary": "Existencias sin costos; requiere AJUSTAR_INVENTARIO",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "q",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "low",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          },
+          {
+            "name": "size",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 24
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/stock/{branchId}/opening": {
+      "post": {
+        "summary": "Carga inicial única por insumo/local; admite cualquier insumo activo",
+        "security": [
+          {
+            "sessionCookie": [],
+            "csrfToken": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockEntry"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/StockOpening"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ]
+      }
+    },
+    "/api/v1/reports/counter/{branchId}": {
+      "get": {
+        "summary": "Ventas de mostrador por fecha America/La_Paz; VER_MARGENES_UTILIDAD",
+        "security": [
+          {
+            "sessionCookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación confirmada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Se requiere acceso personal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sin permiso o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Registro no disponible en este alcance",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflicto, caja cerrada, precio cambiado o stock insuficiente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "description": "AAAA-MM-DD; vacío equivale a hoy en Bolivia"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          },
+          {
+            "in": "query",
+            "name": "from",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Período inclusivo de hasta 366 días. export=true incluye todas las agrupaciones de productos, máximo 10000, sin paginación."
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "description": "Período inclusivo de hasta 366 días. export=true incluye todas las agrupaciones de productos, máximo 10000, sin paginación."
+          },
+          {
+            "in": "query",
+            "name": "export",
+            "required": false,
+            "schema": {
+              "type": "boolean"
+            },
+            "description": "Período inclusivo de hasta 366 días. export=true incluye todas las agrupaciones de productos, máximo 10000, sin paginación."
+          }
+        ]
+      }
+    },
+    "/api/v1/stock/{branchId}/{ingredientId}/movements": {
+      "get": {
+        "summary": "Entradas y salidas por insumo/local, 30 por pagina. AJUSTAR_INVENTARIO; solo VER_COSTOS_REALES obtiene costos.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "ingredientId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StockHistory"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        }
+      }
+    },
+    "/api/v1/counter/{branchId}/products/{productId}": {
+      "get": {
+        "summary": "Revisar un producto vigente antes de editar una preparación",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "productId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "modality",
+            "schema": {
+              "$ref": "#/components/schemas/Modality"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Producto público y configuración vigente",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MenuProduct"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Producto no ofrecido en el local"
+          }
+        }
+      }
+    },
+    "/api/v1/counter/{branchId}/orders": {
+      "get": {
+        "summary": "Pedidos operativos exclusivamente del día actual en America/La_Paz",
+        "description": "Acceso del mostrador sin login confirmado por el dueño. Proyección sin importes, pagos, clientes, direcciones, costos ni UUID de recuperación/impresión. Local activo, paginación 24, Cache-Control no-store. No admite fechas históricas; administración conserva su acceso autenticado. No certifica entrega física.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000
+            }
+          },
+          {
+            "in": "query",
+            "name": "number",
+            "schema": {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^[a-zA-Z0-9-]*$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pedidos de hoy",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperationalPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Filtro inválido"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "sessionCookie": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID",
+        "description": "Sesión anónima para CSRF o autenticada para administración/cierre."
+      },
+      "csrfToken": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "X-CSRF-TOKEN",
+        "description": "Obtener desde GET /api/v1/auth/csrf; volver a obtener tras login/logout."
+      }
+    },
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "Decimal": {
+        "type": "string",
+        "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+      },
+      "OperationId": {
+        "type": "string",
+        "format": "uuid",
+        "description": "UUID v4; reutilizar el mismo al reintentar la misma operación."
+      },
+      "Branch": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "businessName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "businessName"
+        ]
+      },
+      "PublicTurn": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "openedAt"
+        ]
+      },
+      "Method": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "EFECTIVO",
+              "QR",
+              "TARJETA",
+              "OTRO"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group"
+        ]
+      },
+      "Context": {
+        "type": "object",
+        "properties": {
+          "branch": {
+            "$ref": "#/components/schemas/Branch"
+          },
+          "turn": {
+            "type": "object",
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/PublicTurn"
+              }
+            ],
+            "nullable": true
+          },
+          "paymentMethods": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Method"
+            }
+          }
+        },
+        "required": [
+          "branch",
+          "turn",
+          "paymentMethods"
+        ]
+      },
+      "MenuProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "price": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "available": {
+            "type": "boolean"
+          },
+          "unavailableReason": {
+            "type": "string",
+            "nullable": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Preference"
+            },
+            "description": "Sin recargo. Lista vacia en tickets anteriores."
+          },
+          "pricing": {
+            "$ref": "#/components/schemas/Pricing"
+          },
+          "choices": {
+            "$ref": "#/components/schemas/Choices"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "imageUrl",
+          "price",
+          "available",
+          "unavailableReason"
+        ]
+      },
+      "Menu": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MenuProduct"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "categories": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total",
+          "categories"
+        ]
+      },
+      "LineInput": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID v4 unico por preparacion. Permite el mismo producto con preferencias distintas. Si se omite conserva el contrato anterior (una linea por producto)."
+          },
+          "optionIds": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "pricingRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "optionRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "chosenPrice": {
+            "type": "string",
+            "description": "Precio solicitado. Obligatorio con pricingRevision para productos variables; servidor comprueba rango y revisión. En fijo, si se envía debe coincidir con el vigente."
+          },
+          "inventoryRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Revisión opaca de políticas de inventario preparada por el servidor. Devolver la de la cotización al cobrar; cambios requieren revisar el pedido. Opcional para clientes anteriores."
+          }
+        },
+        "required": [
+          "productId",
+          "quantity"
+        ]
+      },
+      "SaleLine": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 99
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "recipeId": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Nulo cuando el producto se vende sin receta ni vínculo; no bloquea el cobro."
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID v4 unico por preparacion. Permite el mismo producto con preferencias distintas. Si se omite conserva el contrato anterior (una linea por producto)."
+          },
+          "optionIds": {
+            "type": "array",
+            "maxItems": 20,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          "pricingRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "optionRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Revisión opaca de políticas de inventario preparada por el servidor. Devolver la de la cotización al cobrar; cambios requieren revisar el pedido. Opcional para clientes anteriores."
+          }
+        },
+        "required": [
+          "productId",
+          "quantity",
+          "unitPrice"
+        ]
+      },
+      "QuotedLine": {
+        "type": "object",
+        "properties": {
+          "productId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "integer"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "recipeId": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "description": "Nulo cuando el producto se vende sin receta ni vínculo; no bloquea el cobro."
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Preference"
+            },
+            "description": "Sin recargo. Lista vacia en tickets anteriores."
+          },
+          "lineId": {
+            "type": "string",
+            "description": "UUID enviado o ID decimal de producto para clientes anteriores."
+          },
+          "pricingRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "optionRevision": {
+            "type": "string",
+            "nullable": true
+          },
+          "inventoryRevision": {
+            "type": "string",
+            "nullable": true,
+            "pattern": "^[a-f0-9]{64}$",
+            "description": "Revisión opaca de políticas de inventario preparada por el servidor. Devolver la de la cotización al cobrar; cambios requieren revisar el pedido. Opcional para clientes anteriores."
+          }
+        },
+        "required": [
+          "productId",
+          "name",
+          "quantity",
+          "unitPrice",
+          "total"
+        ]
+      },
+      "QuoteInput": {
+        "type": "object",
+        "properties": {
+          "branchId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/LineInput"
+            }
+          }
+        },
+        "required": [
+          "branchId",
+          "modality",
+          "lines"
+        ]
+      },
+      "Quote": {
+        "type": "object",
+        "properties": {
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotedLine"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "lines",
+          "total"
+        ]
+      },
+      "Modality": {
+        "type": "string",
+        "enum": [
+          "SALON",
+          "PARA_LLEVAR"
+        ]
+      },
+      "Checkout": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "$ref": "#/components/schemas/OperationId"
+          },
+          "branchId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "turnId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/SaleLine"
+            }
+          },
+          "paymentMethodId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$",
+            "nullable": true,
+            "deprecated": true
+          },
+          "received": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true,
+            "deprecated": true
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true,
+            "deprecated": true
+          },
+          "payments": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 2,
+            "items": {
+              "$ref": "#/components/schemas/PaymentAllocation"
+            },
+            "nullable": true
+          }
+        },
+        "required": [
+          "operationId",
+          "branchId",
+          "turnId",
+          "modality",
+          "lines"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "paymentMethodId",
+              "received"
+            ],
+            "properties": {
+              "payments": {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              }
+            }
+          },
+          {
+            "required": [
+              "payments"
+            ],
+            "properties": {
+              "paymentMethodId": {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              "received": {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              },
+              "reference": {
+                "enum": [
+                  null
+                ],
+                "nullable": true
+              }
+            }
+          }
+        ],
+        "description": "Un pago completo o exactamente efectivo + QR. La suma aplicada debe coincidir con el total del servidor. QR exige referencia e importe recibido exacto. Efectivo permite vuelto; las dos partes, consumos y ticket confirman o revierten juntas. Se conserva el contrato anterior de un pago."
+      },
+      "OpenInput": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "$ref": "#/components/schemas/OperationId"
+          },
+          "opening": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "operationId",
+          "opening"
+        ]
+      },
+      "PrintInput": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "$ref": "#/components/schemas/OperationId"
+          }
+        },
+        "required": [
+          "requestId"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "$ref": "#/components/schemas/OperationId"
+          },
+          "orderId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "branchId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "businessName": {
+            "type": "string"
+          },
+          "branchName": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "number": {
+            "type": "string",
+            "description": "Referencia V3 inmutable SP-YYMMDD-N. La presentación muestra N con mínimo cuatro dígitos; correlativo atómico por sucursal y fecha local."
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuotedLine"
+            }
+          },
+          "total": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "paymentMethod": {
+            "type": "string"
+          },
+          "received": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "En pagos mixtos, efectivo recibido; change es solo vuelto de efectivo."
+          },
+          "change": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "copy": {
+            "type": "boolean"
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReceiptPayment"
+            },
+            "description": "Desglose congelado. Los tickets previos conservan su resumen original."
+          },
+          "style": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/TicketStyle"
+              }
+            ],
+            "nullable": true,
+            "description": "Snapshot opcional de presentación. Su ausencia conserva la presentación histórica."
+          },
+          "hideOrderOptions": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "true en tickets nuevos: las especificaciones se consultan en vistas internas y no se imprimen. Ausente/null conserva presentación histórica."
+          }
+        },
+        "required": [
+          "operationId",
+          "orderId",
+          "branchId",
+          "businessName",
+          "branchName",
+          "address",
+          "number",
+          "issuedAt",
+          "modality",
+          "lines",
+          "total",
+          "paymentMethod",
+          "received",
+          "change",
+          "copy"
+        ]
+      },
+      "Counts": {
+        "type": "object",
+        "properties": {
+          "cash": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "qr": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "card": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "other": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 2000,
+            "nullable": true
+          }
+        },
+        "required": [
+          "cash",
+          "qr",
+          "card",
+          "other"
+        ]
+      },
+      "Closed": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "closedBy": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "closedAt",
+          "closedBy"
+        ]
+      },
+      "TurnStatus": {
+        "type": "object",
+        "properties": {
+          "open": {
+            "type": "boolean"
+          },
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "openedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "open"
+        ]
+      },
+      "StockItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "category": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "nature": {
+            "type": "string"
+          },
+          "imageUrl": {
+            "type": "string",
+            "nullable": true
+          },
+          "available": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "minimum": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "configured": {
+            "type": "boolean"
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "canInitialize": {
+            "type": "boolean"
+          },
+          "averageCost": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true,
+            "description": "Solo VER_COSTOS_REALES; para otros usuarios null."
+          },
+          "costKnown": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "Null without cost permission; false means unknown, not free."
+          },
+          "stockControl": {
+            "type": "string",
+            "enum": [
+              "AUTOMATICO",
+              "MANUAL",
+              "SIN_CONTROL"
+            ],
+            "description": "Política por ingrediente para todos sus productos. AUTOMATICO: compras suman y ventas descuentan; MANUAL: compras suman, ventas no descuentan; SIN_CONTROL: compras solo registran importes. Cambiar no reescribe existencias ni documentos anteriores."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "category",
+          "unit",
+          "nature",
+          "imageUrl",
+          "available",
+          "minimum",
+          "configured",
+          "updatedAt",
+          "canInitialize"
+        ]
+      },
+      "StockPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StockItem"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "canManageCatalog": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total",
+          "canManageCatalog"
+        ]
+      },
+      "StockOpening": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "$ref": "#/components/schemas/OperationId"
+          },
+          "ingredientId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "unitCost": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "costKnown": {
+            "type": "boolean",
+            "nullable": true,
+            "description": "True confirms the supplied cost, including a genuinely free zero; false requires zero and leaves valuation pending. Omitted legacy values infer positive as known and zero as pending."
+          }
+        },
+        "required": [
+          "operationId",
+          "ingredientId",
+          "quantity",
+          "unitCost",
+          "reason"
+        ]
+      },
+      "StockEntry": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "available": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "id",
+          "available"
+        ]
+      },
+      "SoldProduct": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "total"
+        ]
+      },
+      "RecentTicket": {
+        "type": "object",
+        "properties": {
+          "key": {
+            "$ref": "#/components/schemas/OperationId"
+          },
+          "number": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "key",
+          "number",
+          "issuedAt",
+          "total"
+        ]
+      },
+      "Report": {
+        "type": "object",
+        "properties": {
+          "date": {
+            "type": "string",
+            "description": "Fecha ISO para un día, o texto «YYYY-MM-DD al YYYY-MM-DD» cuando se solicita un período."
+          },
+          "sales": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "products": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SoldProduct"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "productCount": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "recent": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/RecentTicket"
+            }
+          }
+        },
+        "required": [
+          "date",
+          "sales",
+          "total",
+          "products",
+          "page",
+          "size",
+          "productCount",
+          "recent"
+        ]
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "status",
+          "detail"
+        ]
+      },
+      "Preference": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "exclusiveGroup": {
+            "type": "string",
+            "enum": [
+              "CORTE",
+              null
+            ],
+            "nullable": true
+          },
+          "groupId": {
+            "type": "string",
+            "nullable": true
+          },
+          "groupName": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "exclusiveGroup"
+        ]
+      },
+      "PaymentAllocation": {
+        "type": "object",
+        "properties": {
+          "methodId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "received": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "reference": {
+            "type": "string",
+            "maxLength": 120,
+            "nullable": true
+          }
+        },
+        "required": [
+          "methodId",
+          "amount",
+          "received",
+          "reference"
+        ]
+      },
+      "ReceiptPayment": {
+        "type": "object",
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "group": {
+            "type": "string"
+          },
+          "amount": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "received": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "change": {
+            "$ref": "#/components/schemas/Decimal"
+          }
+        },
+        "required": [
+          "method",
+          "group",
+          "amount",
+          "received",
+          "change"
+        ]
+      },
+      "StockMovement": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "type": {
+            "type": "string"
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "ENTRADA",
+              "SALIDA"
+            ]
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "after": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "unitCost": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$",
+            "nullable": true
+          },
+          "reason": {
+            "type": "string"
+          },
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "direction",
+          "quantity",
+          "after",
+          "unitCost",
+          "reason",
+          "occurredAt"
+        ]
+      },
+      "StockHistory": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "items": {
+            "type": "array",
+            "maxItems": 30,
+            "items": {
+              "$ref": "#/components/schemas/StockMovement"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "unit",
+          "items",
+          "page",
+          "size",
+          "total"
+        ]
+      },
+      "TicketStyle": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "welcome": {
+            "type": "string"
+          },
+          "footer": {
+            "type": "string"
+          },
+          "extra": {
+            "type": "string"
+          },
+          "paper": {
+            "type": "string",
+            "enum": [
+              "58",
+              "80"
+            ]
+          },
+          "showLogo": {
+            "type": "boolean"
+          },
+          "showAddress": {
+            "type": "boolean"
+          },
+          "showPhone": {
+            "type": "boolean"
+          },
+          "longDate": {
+            "type": "boolean"
+          },
+          "phone": {
+            "type": "string",
+            "nullable": true
+          },
+          "logo": {
+            "type": "string",
+            "enum": [
+              "ALVARO_V1"
+            ]
+          }
+        },
+        "required": [
+          "title",
+          "welcome",
+          "footer",
+          "extra",
+          "paper",
+          "showLogo",
+          "showAddress",
+          "showPhone",
+          "longDate"
+        ]
+      },
+      "Pricing": {
+        "type": "object",
+        "properties": {
+          "variable": {
+            "type": "boolean"
+          },
+          "minimum": {
+            "type": "string",
+            "nullable": true
+          },
+          "maximum": {
+            "type": "string",
+            "nullable": true
+          },
+          "quickPrices": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Id"
+          }
+        }
+      },
+      "ChoiceGroup": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "integer"
+          },
+          "maximum": {
+            "type": "integer"
+          }
+        }
+      },
+      "Choices": {
+        "type": "object",
+        "properties": {
+          "enabled": {
+            "type": "boolean"
+          },
+          "revision": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ChoiceGroup"
+            }
+          }
+        }
+      },
+      "OperationalOption": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "groupName": {
+            "type": "string",
+            "nullable": true
+          }
+        }
+      },
+      "OperationalLine": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationalOption"
+            }
+          }
+        }
+      },
+      "OperationalOrder": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "number": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "modality": {
+            "$ref": "#/components/schemas/Modality"
+          },
+          "status": {
+            "type": "string"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationalLine"
+            }
+          }
+        }
+      },
+      "OperationalPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperationalOrder"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

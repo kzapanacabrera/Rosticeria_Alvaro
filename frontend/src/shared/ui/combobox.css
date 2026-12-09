@@ -1,0 +1,110 @@
+.combobox {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  flex: 1;
+}
+.combobox-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 60px;
+  border: 1px solid #aaa092;
+  border-radius: 10px;
+  background: #fff;
+}
+.combobox-control:focus-within {
+  outline: 3px solid #245aa7;
+  outline-offset: 3px;
+}
+.combobox .combobox-control .combobox-input {
+  font: inherit;
+  color: #302e29;
+  background: transparent;
+  width: 100%;
+  min-width: 0;
+  min-height: 58px;
+  border: 0;
+  border-radius: 10px;
+  padding: 12px 16px;
+  box-shadow: none;
+  outline: none;
+}
+.combobox .combobox-control .combobox-input:disabled {
+  background: #f1ede5;
+  color: #665e53;
+}
+.combobox-control:has(input:disabled) {
+  background: #f1ede5;
+}
+.combobox:has(input:disabled) .combobox-popup {
+  display: none;
+}
+.combobox-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 44px;
+  min-height: 56px;
+  border: 0;
+  background: transparent;
+  border-radius: 8px;
+  color: #564c40;
+  padding: 8px;
+}
+.combobox-icon:hover:not(:disabled) {
+  background: #f4ede2;
+}
+.combobox-popup {
+  position: absolute;
+  z-index: 60;
+  top: calc(100% + 6px);
+  left: 0;
+  right: 0;
+  max-height: min(22rem, 45vh);
+  border: 1px solid #aaa092;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 8px 24px #302e2926;
+}
+.combobox-popup ul {
+  max-height: inherit;
+  overflow: auto;
+  overscroll-behavior: contain;
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+.combobox-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 12px;
+  border-radius: 6px;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+}
+.combobox-option.is-active {
+  background: #e8f0fb;
+  box-shadow: inset 0 0 0 2px #245aa7;
+}
+.combobox-option[aria-selected="true"] {
+  font-weight: 700;
+}
+.combobox-option[aria-disabled="true"] {
+  color: #766e62;
+  cursor: default;
+}
+.combobox-status {
+  display: grid;
+  gap: 12px;
+  padding: 12px 16px;
+  overflow-wrap: anywhere;
+}
+.combobox-footer {
+  margin-top: 10px;
+}

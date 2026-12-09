@@ -1,0 +1,62 @@
+{
+  "name": "spiedo-frontend",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --config vite.config.ts",
+    "dev:demo": "vite --config vite.config.ts --mode demo --host 127.0.0.1",
+    "dev:postgres": "vite --config vite.config.ts --mode postgres --host 127.0.0.1 --strictPort",
+    "build": "tsc -b && vite build --config vite.config.ts",
+    "lint": "eslint . --max-warnings 0",
+    "preview": "vite preview",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "format": "prettier --write src/modules/identity src/modules/catalog src/modules/counter src/modules/printing src/modules/inventory src/modules/purchasing src/modules/analytics src/modules/expenses src/modules/payments src/shared src/app.css src/routes/AppRouter.tsx src/api/client.ts src/api/csrf.ts vite.config.ts vitest.config.ts playwright.config.ts eslint.config.mjs e2e",
+    "format:check": "prettier --check src/modules/identity src/modules/catalog src/modules/counter src/modules/printing src/modules/inventory src/modules/purchasing src/modules/analytics src/modules/expenses src/modules/payments src/shared src/app.css src/routes/AppRouter.tsx src/api/client.ts src/api/csrf.ts vite.config.ts vitest.config.ts playwright.config.ts eslint.config.mjs e2e"
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  },
+  "overrides": {
+    "minimatch": "^11.0.1"
+  },
+  "dependencies": {
+    "@stomp/stompjs": "^7.0.0",
+    "axios": "^1.7.7",
+    "clsx": "^2.1.1",
+    "jspdf": "4.2.1",
+    "lucide-react": "^0.446.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-router-dom": "^7.18.5",
+    "sockjs-client": "^1.6.1",
+    "tailwind-merge": "^2.5.2"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.11.0",
+    "@eslint/js": "10.0.1",
+    "@playwright/test": "^1.56.1",
+    "@testing-library/jest-dom": "^6.8.0",
+    "@testing-library/react": "^16.3.0",
+    "@testing-library/user-event": "^14.6.1",
+    "@types/node": "^22.5.5",
+    "@types/react": "^18.3.8",
+    "@types/react-dom": "^18.3.0",
+    "@types/sockjs-client": "^1.5.4",
+    "@vitejs/plugin-react": "6.1.2",
+    "autoprefixer": "^10.4.20",
+    "eslint": "10.14.0",
+    "eslint-plugin-react-hooks": "7.1.1",
+    "globals": "^16.5.0",
+    "jsdom": "^26.1.0",
+    "postcss": "^8.4.47",
+    "prettier": "3.6.2",
+    "tailwindcss": "^3.4.12",
+    "typescript": "^5.5.3",
+    "typescript-eslint": "8.72.1",
+    "vite": "8.3.5",
+    "vitest": "5.0.5"
+  }
+}

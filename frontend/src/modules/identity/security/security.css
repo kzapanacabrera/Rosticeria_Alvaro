@@ -1,0 +1,65 @@
+.account-content {
+  max-width: 950px;
+}
+.account-content h1,
+.recovery-content h1 {
+  margin: 1rem 0;
+}
+.account-content .users-panel {
+  margin: 1.4rem 0;
+}
+.account-content h2 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+.account-person {
+  padding: 1rem 0;
+}
+.account-email h2,
+.account-email p {
+  margin-bottom: 1rem;
+}
+.account-help {
+  color: #625b50;
+  font-size: 0.85rem;
+  margin-top: 1rem;
+}
+.account-recovery-shell {
+  min-height: 100vh;
+}
+.recovery-content {
+  max-width: 850px;
+}
+.recovery-content h1 {
+  margin-bottom: 1.5rem;
+}
+.account-content fieldset,
+.recovery-content fieldset {
+  min-width: 0;
+}
+.account-content input[inputmode="numeric"],
+.recovery-content input[inputmode="numeric"] {
+  font-size: 1.5rem;
+  letter-spacing: 0.18em;
+  max-width: 330px;
+}
+.forgot-password-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 56px;
+  margin-top: 1rem;
+  font-weight: 650;
+  color: #7b321d;
+}
+@media (max-width: 600px) {
+  .account-recovery-shell .app-header {
+    flex-wrap: wrap;
+    gap: 0.8rem;
+  }
+  .account-content .users-panel,
+  .recovery-content .users-panel {
+    padding: 1rem;
+  }
+}

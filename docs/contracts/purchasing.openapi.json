@@ -1,0 +1,517 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "SpiedoPOS - Compras cotidianas",
+    "version": "106",
+    "description": "Llegadas de insumos con conversion congelada y costo promedio V3. No registra egresos de caja, cuentas por pagar ni devoluciones."
+  },
+  "paths": {
+    "/api/v1/purchasing/{branchId}": {
+      "get": {
+        "summary": "Historial recibido por sucursal, de 24 en 24. RECIBIR_COMPRA.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "query",
+            "name": "page",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        }
+      },
+      "post": {
+        "summary": "Registrar llegada atomica: compras BORRADOR a RECIBIDA; V3 calcula stock/costo una vez. RECIBIR_COMPRA y OPERAR_INVENTARIO, sesion y CSRF.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Input"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/{branchId}/{id}": {
+      "get": {
+        "summary": "Compra recibida e historial congelado. RECIBIR_COMPRA.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "id",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        }
+      }
+    },
+    "/api/v1/purchasing/{branchId}/operations/{key}": {
+      "get": {
+        "summary": "Recuperar resultado por UUID sin registrar otra compra. RECIBIR_COMPRA.",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "branchId",
+            "required": true,
+            "schema": {
+              "$ref": "#/components/schemas/Id"
+            }
+          },
+          {
+            "in": "path",
+            "name": "key",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada invalida"
+          },
+          "401": {
+            "description": "Sesion requerida"
+          },
+          "403": {
+            "description": "Sucursal o permiso insuficiente; CSRF invalido"
+          },
+          "404": {
+            "description": "No existe en la sucursal seleccionada"
+          },
+          "409": {
+            "description": "Comprobante repetido, contenido distinto o inventario ocupado; conservar identificador"
+          }
+        }
+      }
+    }
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "components": {
+    "schemas": {
+      "Id": {
+        "type": "string",
+        "pattern": "^[1-9][0-9]{0,18}$"
+      },
+      "Decimal": {
+        "type": "string",
+        "pattern": "^[0-9]{1,10}(\\.[0-9]{1,6})?$"
+      },
+      "Money": {
+        "type": "string",
+        "pattern": "^[0-9]{1,10}\\.[0-9]{2}$"
+      },
+      "LineInput": {
+        "type": "object",
+        "properties": {
+          "ingredientId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "presentationId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Cantidad en la presentación seleccionada. En la presentación base (misma unidad del ingrediente y factor 1) representa directamente kg, litros o unidades recibidas. El navegador convierte cantidades compatibles exactamente antes de enviarlas; el servidor valida referencias y conserva los efectos V3 de stock/costo."
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Compatibilidad: precio por presentación. No enviar cuando se utiliza lineTotal."
+          },
+          "factor": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Contenido esperado por presentacion. Se compara con el catalogo; no autoriza cambiarlo."
+          },
+          "lineTotal": {
+            "type": "string",
+            "pattern": "^\\d{1,10}(\\.\\d{1,2})?$",
+            "description": "Precio total de toda la cantidad de esta línea en BOB, exacto a centavos. Preferido para registrar llegadas. Exclusivo con unitPrice."
+          }
+        },
+        "required": [
+          "ingredientId",
+          "presentationId",
+          "quantity",
+          "factor"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "lineTotal"
+            ],
+            "not": {
+              "required": [
+                "unitPrice"
+              ]
+            }
+          },
+          {
+            "required": [
+              "unitPrice"
+            ],
+            "not": {
+              "required": [
+                "lineTotal"
+              ]
+            }
+          }
+        ],
+        "description": "La pantalla registra un ingrediente por llegada en su unidad base (factor 1). La API conserva líneas múltiples y presentaciones para documentos y consumidores anteriores. El servidor valida referencias y deriva el costo; lineTotal es el importe financiero."
+      },
+      "Input": {
+        "type": "object",
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "UUID v4; conservar en reintentos."
+          },
+          "document": {
+            "type": "string",
+            "maxLength": 100,
+            "nullable": true
+          },
+          "date": {
+            "type": "string",
+            "format": "date",
+            "description": "Desde 2000-01-01 hasta hoy en America/La_Paz."
+          },
+          "notes": {
+            "type": "string",
+            "maxLength": 1000,
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 50,
+            "items": {
+              "$ref": "#/components/schemas/LineInput"
+            }
+          }
+        },
+        "required": [
+          "operationId",
+          "date",
+          "lines"
+        ]
+      },
+      "Line": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "ingredientId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "presentation": {
+            "type": "string"
+          },
+          "quantity": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "factor": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "baseQuantity": {
+            "$ref": "#/components/schemas/Decimal"
+          },
+          "unitPrice": {
+            "$ref": "#/components/schemas/Decimal",
+            "description": "Compatibilidad: precio por presentación. No enviar cuando se utiliza lineTotal."
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "lineTotal": {
+            "type": "string",
+            "pattern": "^\\d{1,10}(\\.\\d{1,2})?$",
+            "description": "Precio total de toda la cantidad de esta línea en BOB, exacto a centavos. Preferido para registrar llegadas. Exclusivo con unitPrice."
+          },
+          "addsInventory": {
+            "type": "boolean",
+            "description": "Decisión congelada al recibir. False: la compra no agregó existencias y sus correcciones no las descuentan; pagos e importes conservan su efecto monetario."
+          }
+        },
+        "required": [
+          "id",
+          "ingredientId",
+          "name",
+          "unit",
+          "presentation",
+          "quantity",
+          "factor",
+          "baseQuantity",
+          "total",
+          "addsInventory"
+        ],
+        "oneOf": [
+          {
+            "required": [
+              "lineTotal"
+            ],
+            "not": {
+              "required": [
+                "unitPrice"
+              ]
+            }
+          },
+          {
+            "required": [
+              "unitPrice"
+            ],
+            "not": {
+              "required": [
+                "lineTotal"
+              ]
+            }
+          }
+        ],
+        "description": "La pantalla registra un ingrediente por llegada en su unidad base (factor 1). La API conserva líneas múltiples y presentaciones para documentos y consumidores anteriores. El servidor valida referencias y deriva el costo; lineTotal es el importe financiero."
+      },
+      "Summary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "document": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          }
+        },
+        "required": [
+          "id",
+          "document",
+          "date",
+          "receivedAt",
+          "total"
+        ]
+      },
+      "Page": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "maxItems": 24,
+            "items": {
+              "$ref": "#/components/schemas/Summary"
+            }
+          },
+          "page": {
+            "type": "integer"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "total": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total"
+        ]
+      },
+      "Receipt": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "document": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "total": {
+            "$ref": "#/components/schemas/Money"
+          },
+          "branchId": {
+            "$ref": "#/components/schemas/Id"
+          },
+          "notes": {
+            "type": "string",
+            "nullable": true
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "document",
+          "date",
+          "receivedAt",
+          "total",
+          "branchId",
+          "notes",
+          "lines"
+        ]
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    }
+  }
+}

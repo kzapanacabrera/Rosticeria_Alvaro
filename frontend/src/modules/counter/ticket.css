@@ -1,0 +1,133 @@
+.ticket-screen {
+  max-width: 1000px;
+  margin: auto;
+  padding: 1.5rem;
+}
+.ticket-toolbar h1 {
+  margin: 0.4rem 0 0.7rem;
+}
+.ticket-toolbar > p {
+  margin: 1rem 0;
+}
+.ticket-paper {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin: 1rem 0;
+}
+.ticket-paper select {
+  min-height: 56px;
+  border: 1px solid #b9b0a1;
+  border-radius: 0.5rem;
+  background: white;
+  font: inherit;
+  padding: 0.5rem;
+}
+.ticket-sheet {
+  max-width: 100%;
+  margin: 1.5rem auto;
+  background: white;
+  color: #000;
+  font-family: Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.4;
+  padding: 4mm;
+  box-shadow: 0 3px 18px #3a30151a;
+}
+.ticket-sheet header {
+  text-align: center;
+  border-bottom: 1px dashed black;
+  padding-bottom: 3mm;
+}
+.ticket-sheet h2 {
+  font-size: 19px;
+  margin-bottom: 2mm;
+}
+.ticket-sheet h3 {
+  font-size: 14px;
+  margin: 2mm 0;
+}
+.ticket-number {
+  font-weight: bold;
+  font-size: 15px;
+}
+.ticket-copy {
+  display: block;
+  margin: 2mm 0;
+}
+.ticket-sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 3mm 0;
+  font-size: 12px;
+}
+.ticket-sheet th,
+.ticket-sheet td {
+  text-align: left;
+  vertical-align: top;
+  padding: 1.5mm 0.5mm;
+  overflow-wrap: anywhere;
+}
+.ticket-sheet th:last-child,
+.ticket-sheet td:last-child {
+  text-align: right;
+}
+.ticket-sheet small {
+  display: block;
+  font-size: 11px;
+}
+.ticket-total {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+  border-top: 1px dashed black;
+  border-bottom: 1px dashed black;
+  padding: 2mm 0;
+  font-size: 17px;
+}
+.ticket-sheet dl {
+  margin: 3mm 0;
+  font-size: 12px;
+}
+.ticket-sheet dl > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 2mm;
+}
+.ticket-sheet dd {
+  margin: 0;
+}
+.ticket-sheet footer {
+  text-align: center;
+  border-top: 1px dashed black;
+  padding-top: 3mm;
+}
+@media print {
+  @page receipt {
+    size: auto;
+    margin: 0;
+  }
+  :root {
+    background: white;
+  }
+  body {
+    margin: 0;
+  }
+  .ticket-toolbar,
+  .skip-link {
+    display: none !important;
+  }
+  .ticket-screen {
+    padding: 0;
+    margin: 0;
+    max-width: none;
+  }
+  .ticket-sheet {
+    page: receipt;
+    box-shadow: none;
+    margin: 0;
+    max-width: none;
+    break-inside: avoid;
+  }
+}

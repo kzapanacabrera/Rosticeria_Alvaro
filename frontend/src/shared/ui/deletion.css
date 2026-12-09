@@ -1,0 +1,58 @@
+.button-danger-outline {
+  color: #9b271b;
+  border: 1px solid #b5776a;
+  background: #fff;
+}
+.button-danger-outline:hover:not(:disabled) {
+  background: #fff1ed;
+}
+.button-danger {
+  color: #fff;
+  background: #a12c1f;
+  border: 1px solid #a12c1f;
+}
+.button-danger:hover:not(:disabled) {
+  background: #7d2117;
+}
+.removal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  background: #302e2980;
+  overflow: auto;
+}
+.removal-dialog {
+  width: 100%;
+  max-width: 640px;
+  max-height: 90dvh;
+  overflow: auto;
+  background: #fffdf9;
+  border: 1px solid #bdb09e;
+  border-radius: 16px;
+  padding: 28px;
+  box-shadow: 0 20px 60px #302e2933;
+  display: grid;
+  gap: 22px;
+  overflow-wrap: anywhere;
+}
+.removal-actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.removal-dialog .button {
+  min-height: 56px;
+}
+@media (max-width: 480px) {
+  .removal-dialog {
+    padding: 20px;
+  }
+  .removal-actions > button {
+    width: 100%;
+  }
+}

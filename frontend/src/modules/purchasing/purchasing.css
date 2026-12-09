@@ -1,0 +1,119 @@
+.purchase-content {
+  max-width: 1280px;
+  overflow-wrap: anywhere;
+}
+.purchase-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.8rem 1.4rem;
+  margin-bottom: 1.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid #ded8cc;
+}
+.purchase-nav a {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 5px;
+}
+.purchase-heading {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.5rem;
+}
+.purchase-content h1 {
+  font-size: 1.65rem;
+  margin-bottom: 0.6rem;
+}
+.purchase-content h2 {
+  font-size: 1.2rem;
+  margin-bottom: 0.6rem;
+}
+.purchase-content h3 {
+  font-size: 1.05rem;
+}
+.purchase-card {
+  background: #fffefa;
+  border: 1px solid #ded8cc;
+  border-radius: 1rem;
+  padding: 1.3rem;
+  margin: 1rem 0;
+  min-width: 0;
+}
+.purchase-card p {
+  margin: 0.5rem 0;
+}
+.purchase-list {
+  display: grid;
+  gap: 1rem;
+}
+.purchase-fields {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+.purchase-content label {
+  display: block;
+  font-weight: 650;
+  margin-bottom: 0.5rem;
+}
+.purchase-content input,
+.purchase-content select,
+.purchase-content textarea {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  min-height: 60px;
+  border: 1px solid #b9b0a1;
+  border-radius: 0.6rem;
+  padding: 0.6rem 0.8rem;
+  font: inherit;
+  background: white;
+}
+.purchase-columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 1rem;
+}
+.purchase-content .field {
+  margin: 1.2rem 0;
+}
+.purchase-content a:not(.button) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.purchase-total {
+  font-size: 1.15rem;
+  font-weight: 750;
+  color: #2d4430;
+}
+.purchase-entry {
+  padding: 0.7rem;
+  background: #eef4e9;
+  border-radius: 0.5rem;
+  font-weight: 650;
+}
+.received-line {
+  padding: 0.8rem 0;
+  border-bottom: 1px solid #ded8cc;
+}
+.purchase-content .button {
+  max-width: 100%;
+  white-space: normal;
+}
+.purchase-search {
+  margin: 1.5rem 0;
+}
+@media (max-width: 600px) {
+  .purchase-card {
+    padding: 1rem;
+  }
+  .purchase-actions > .button {
+    width: 100%;
+  }
+}

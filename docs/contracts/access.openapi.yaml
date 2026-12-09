@@ -1,0 +1,151 @@
+openapi: 3.0.3
+info:
+  title: SpiedoPOS - Acceso V3
+  version: 1.0.0
+  description: Contrato activo de etapas 1 y 2. Los endpoints de negocio anteriores no se activan.
+servers:
+  - url: /
+security:
+  - sessionCookie: []
+paths:
+  /api/v1/auth/csrf:
+    get:
+      security: []
+      summary: Obtener protección de formulario; repetir tras login/logout
+      responses:
+        '200':
+          description: Token asociado a la sesión del navegador
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [token, headerName]
+                properties:
+                  token: { type: string }
+                  headerName: { type: string, enum: [X-CSRF-TOKEN] }
+  /api/v1/auth/login:
+    post:
+      security: []
+      summary: Entrar con usuario y contraseña, conservando cookie y token CSRF
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              required: [username, password]
+              properties:
+                username: { type: string, maxLength: 50 }
+                password: { type: string, format: password }
+      responses:
+        '200':
+          description: Sesión iniciada; rota el identificador de sesión
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { description: Credenciales o acceso no válidos; mensaje genérico }
+        '403': { description: Token CSRF ausente o inválido }
+  /api/v1/auth/me:
+    get:
+      summary: Leer identidad y asignaciones activas
+      responses:
+        '200':
+          description: Selecciona automáticamente si solo hay una sucursal autorizada
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '401': { description: Sesión ausente, vencida o usuario desactivado }
+  /api/v1/auth/branch:
+    post:
+      summary: Seleccionar una sucursal autorizada
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [branchId]
+              properties:
+                branchId: { $ref: '#/components/schemas/Id' }
+      responses:
+        '200':
+          description: Sesión con la sucursal elegida
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Session' }
+        '400': { description: ID inválido; debe ser cadena decimal de BIGINT positivo }
+        '401': { description: Sesión ausente o vencida }
+        '403': { description: Sucursal no autorizada o CSRF inválido }
+  /api/v1/auth/logout:
+    post:
+      summary: Cerrar e invalidar la sesión
+      parameters:
+        - $ref: '#/components/parameters/Csrf'
+      responses:
+        '204': { description: Sesión cerrada y cookie eliminada }
+        '403': { description: Token CSRF ausente o inválido }
+  /api/v1/workspace:
+    get:
+      summary: Inicio según permisos de la sucursal seleccionada
+      responses:
+        '200':
+          description: Tareas previstas; available es false hasta implementar cada módulo
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [title, message, tasks]
+                properties:
+                  title: { type: string }
+                  message: { type: string }
+                  tasks:
+                    type: array
+                    items:
+                      type: object
+                      required: [key, title, description, available]
+                      properties:
+                        key: { type: string }
+                        title: { type: string }
+                        description: { type: string }
+                        available: { type: boolean }
+        '401': { description: Sesión ausente o vencida }
+        '403': { description: Sucursal pendiente o asignación revocada }
+components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: JSESSIONID }
+  parameters:
+    Csrf: { name: X-CSRF-TOKEN, in: header, required: true, schema: { type: string } }
+  schemas:
+    Id:
+      type: string
+      pattern: '^[1-9][0-9]{0,18}$'
+      description: BIGINT positivo, hasta 9223372036854775807; nunca JSON number
+    Branch:
+      type: object
+      required: [id, name, roleCode, roleName, permissions]
+      properties:
+        id: { $ref: '#/components/schemas/Id' }
+        name: { type: string }
+        roleCode: { type: string }
+        roleName: { type: string }
+        permissions: { type: array, items: { type: string } }
+    Session:
+      type: object
+      required: [user, branches, activeBranch, demo]
+      properties:
+        user:
+          type: object
+          required: [id, fullName]
+          properties:
+            id: { $ref: '#/components/schemas/Id' }
+            fullName: { type: string }
+        branches: { type: array, items: { $ref: '#/components/schemas/Branch' } }
+        activeBranch:
+          type: object
+          nullable: true
+          allOf: [{ $ref: '#/components/schemas/Branch' }]
+        demo: { type: boolean }

@@ -1,0 +1,14 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://spiedo-db:5432/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    show-sql: false
+
+server:
+  address: 0.0.0.0
+logging:
+  level:
+    root: INFO
+    com.spiedopos: INFO

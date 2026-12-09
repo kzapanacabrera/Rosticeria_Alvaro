@@ -1,0 +1,79 @@
+.conversion-tool {
+  margin: 1rem 0;
+  min-width: 0;
+}
+.conversion-panel {
+  margin-top: 1rem;
+  padding: 1rem;
+  border: 1px solid #c9bfad;
+  border-radius: 1rem;
+  background: var(--color-surface, #fffefa);
+  color: inherit;
+  max-width: 720px;
+  overflow-wrap: anywhere;
+}
+.conversion-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.conversion-heading h2 {
+  font-size: 1.15rem;
+  margin: 0;
+}
+.measure-fields {
+  display: flex;
+  align-items: flex-end;
+  gap: 1rem;
+  flex-wrap: wrap;
+  min-width: 0;
+}
+.measure-fields > .field {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.measure-fields input,
+.measure-fields select,
+.conversion-panel select {
+  width: 100%;
+  min-height: 48px;
+  font: inherit;
+  padding: 0.7rem;
+  border: 1px solid #b9b0a1;
+  border-radius: 0.6rem;
+  background: var(--color-surface, #fff);
+  color: inherit;
+}
+.measured-quantity {
+  min-width: 0;
+}
+.measure-error {
+  color: #9b260d;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.conversion-result {
+  font-size: 1.5rem;
+  font-weight: 700;
+  padding: 0.8rem 0;
+  overflow-wrap: anywhere;
+}
+.measure-base-note {
+  padding: 0.8rem 0;
+  line-height: 1.5;
+}
+@media (max-width: 600px) {
+  .measure-fields {
+    flex-direction: column;
+  }
+  .measure-fields > .field {
+    flex: auto;
+    width: 100%;
+  }
+  .conversion-panel {
+    padding: 0.85rem;
+  }
+}

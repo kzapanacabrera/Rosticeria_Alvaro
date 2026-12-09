@@ -1,0 +1,1216 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Panel del dueño y gastos de SpiedoPOS",
+    "version": "1.1.0",
+    "description": "Sesión con sucursal seleccionada; exige VER_MARGENES_UTILIDAD y VER_COSTOS_REALES. AUTORIZAR_RETIRO adicional para gastos. IDs BIGINT, conteos y decimales son cadenas. Rango inclusivo de 1 a 366 días en America/La_Paz."
+  },
+  "security": [
+    {
+      "session": []
+    }
+  ],
+  "paths": {
+    "/api/v1/reports/dashboard/{branchId}": {
+      "get": {
+        "operationId": "ownerDashboard",
+        "description": "Lectura consistente REPEATABLE READ. Ventas por fecha de creación de orden cobrada, cobros y devoluciones por su fecha, costos por fecha de consumo, compras por recepción y gastos por devengo. Resultado nulo con costos pendientes. Inventario y estado operativo son actuales, no de cierre histórico. Productos antes de devoluciones; aporte antes de comisiones y gastos.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la sucursal seleccionada; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dashboard"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida o período mayor de 366 días",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o vencida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sucursal o permisos insuficientes; o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Operación inexistente para el mismo usuario y sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Contenido diferente con la misma clave, caja cerrada o efectivo insuficiente; escritura revertida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error no confirmado; consultar operación antes de repetir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/{branchId}/metadata": {
+      "get": {
+        "operationId": "expenseMetadata",
+        "description": "Categorías y permiso de registro.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la sucursal seleccionada; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpenseMetadata"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida o período mayor de 366 días",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o vencida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sucursal o permisos insuficientes; o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Operación inexistente para el mismo usuario y sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Contenido diferente con la misma clave, caja cerrada o efectivo insuficiente; escritura revertida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error no confirmado; consultar operación antes de repetir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/{branchId}": {
+      "get": {
+        "operationId": "expenseList",
+        "description": "24 filas ordenadas por fecha e ID descendentes.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 100000,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la sucursal seleccionada; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ExpensePage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida o período mayor de 366 días",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o vencida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sucursal o permisos insuficientes; o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Operación inexistente para el mismo usuario y sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Contenido diferente con la misma clave, caja cerrada o efectivo insuficiente; escritura revertida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error no confirmado; consultar operación antes de repetir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "recordExpense",
+        "description": "Repetir UUID v4 y contenido devuelve el gasto original. Otra sucursal, actor o contenido se rechaza. CAJA genera gasto y egreso atómicos contra el turno abierto; BANCO/PENDIENTE no cambian caja. Fecha no futura, importe positivo. No realiza transferencias ni permite modificar el historial.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "X-CSRF-TOKEN",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExpenseInput"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Resultado de la sucursal seleccionada; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida o período mayor de 366 días",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o vencida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sucursal o permisos insuficientes; o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Operación inexistente para el mismo usuario y sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Contenido diferente con la misma clave, caja cerrada o efectivo insuficiente; escritura revertida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error no confirmado; consultar operación antes de repetir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/expenses/{branchId}/operations/{key}": {
+      "get": {
+        "operationId": "expenseOperation",
+        "description": "Recupera únicamente operaciones del usuario y sucursal seleccionados, sin escribir otro gasto.",
+        "parameters": [
+          {
+            "name": "branchId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "pattern": "^[1-9][0-9]{0,18}$"
+            }
+          },
+          {
+            "name": "key",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Resultado de la sucursal seleccionada; Cache-Control: no-store",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Expense"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida o período mayor de 366 días",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sesión ausente o vencida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Sucursal o permisos insuficientes; o CSRF inválido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Operación inexistente para el mismo usuario y sucursal",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Contenido diferente con la misma clave, caja cerrada o efectivo insuficiente; escritura revertida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error no confirmado; consultar operación antes de repetir",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Totals": {
+        "type": "object",
+        "required": [
+          "orders",
+          "purchaseCount",
+          "pendingCosts",
+          "estimatedCommissions",
+          "sales",
+          "refunds",
+          "netSales",
+          "collected",
+          "supplyCost",
+          "commissions",
+          "purchases",
+          "expenses",
+          "losses",
+          "averageTicket",
+          "grossProfit",
+          "result"
+        ],
+        "properties": {
+          "orders": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "purchaseCount": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "pendingCosts": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "Orders plus independent loss/correction facts with unknown or missing costs. Affected gross profit and result are null until completed."
+          },
+          "estimatedCommissions": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "sales": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "refunds": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "netSales": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "collected": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "supplyCost": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "description": "Effective recorded consumption costs. Partial while pendingCosts is nonzero; unknown cost is never proof of a free input."
+          },
+          "commissions": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "purchases": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "description": "Receipts plus signed supplier returns and price corrections on their own operation dates; not cash payments."
+          },
+          "expenses": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "losses": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "averageTicket": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "grossProfit": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "nullable": true
+          },
+          "result": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Product": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "quantity",
+          "sales",
+          "cost",
+          "contribution"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "sales": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "cost": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "contribution": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Day": {
+        "type": "object",
+        "required": [
+          "date",
+          "sales",
+          "purchases",
+          "expenses"
+        ],
+        "properties": {
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "sales": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "purchases": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "expenses": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Payment": {
+        "type": "object",
+        "required": [
+          "method",
+          "collected",
+          "refunded",
+          "net"
+        ],
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "collected": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "refunded": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "net": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExpenseGroup": {
+        "type": "object",
+        "required": [
+          "category",
+          "total"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Operations": {
+        "type": "object",
+        "required": [
+          "waitingOrdersNow",
+          "lowStockCount",
+          "stockValueNow"
+        ],
+        "properties": {
+          "waitingOrdersNow": {
+            "type": "string",
+            "deprecated": true,
+            "description": "Compatibilidad con estados históricos de órdenes. Sin tablero de cocina, no representa entregas físicas pendientes y no se muestra en el resumen.",
+            "pattern": "^[0-9]+$"
+          },
+          "lowStockCount": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          },
+          "stockValueNow": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$",
+            "nullable": true,
+            "description": "Null if any positive current stock has unknown cost."
+          }
+        },
+        "additionalProperties": false
+      },
+      "Stock": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "unit",
+          "available",
+          "minimum"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unit": {
+            "type": "string"
+          },
+          "available": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "minimum": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]{1,6})?$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "CashClose": {
+        "type": "object",
+        "required": [
+          "id",
+          "closedAt",
+          "method",
+          "declared",
+          "expected",
+          "difference"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "closedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "method": {
+            "type": "string"
+          },
+          "declared": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "expected": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "difference": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Dashboard": {
+        "type": "object",
+        "required": [
+          "from",
+          "to",
+          "previousFrom",
+          "previousTo",
+          "generatedAt",
+          "totals",
+          "previous",
+          "days",
+          "bestSellers",
+          "bestContributors",
+          "payments",
+          "expenseGroups",
+          "operations",
+          "lowStock",
+          "closedCash",
+          "moneyFlow",
+          "previousMoneyFlow",
+          "moneyDays"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "previousFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "previousTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "generatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "totals": {
+            "$ref": "#/components/schemas/Totals",
+            "description": "Métricas técnicas históricas de devengo/costos para compatibilidad. La pantalla principal y PDF utilizan moneyFlow."
+          },
+          "previous": {
+            "$ref": "#/components/schemas/Totals"
+          },
+          "days": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "maxItems": 366
+          },
+          "bestSellers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            },
+            "maxItems": 10
+          },
+          "bestContributors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Product"
+            },
+            "maxItems": 10
+          },
+          "payments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Payment"
+            },
+            "maxItems": 4
+          },
+          "expenseGroups": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExpenseGroup"
+            }
+          },
+          "operations": {
+            "$ref": "#/components/schemas/Operations"
+          },
+          "lowStock": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Stock"
+            },
+            "maxItems": 10
+          },
+          "closedCash": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CashClose"
+            },
+            "maxItems": 40
+          },
+          "moneyFlow": {
+            "$ref": "#/components/schemas/MoneyFlow"
+          },
+          "previousMoneyFlow": {
+            "$ref": "#/components/schemas/MoneyFlow"
+          },
+          "moneyDays": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Day"
+            },
+            "maxItems": 366
+          }
+        },
+        "additionalProperties": false
+      },
+      "Category": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExpenseMetadata": {
+        "type": "object",
+        "required": [
+          "categories",
+          "canRecord"
+        ],
+        "properties": {
+          "categories": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Category"
+            }
+          },
+          "canRecord": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "Expense": {
+        "type": "object",
+        "required": [
+          "id",
+          "operationId",
+          "categoryId",
+          "category",
+          "date",
+          "concept",
+          "amount",
+          "disbursement",
+          "receipt",
+          "paid",
+          "outstanding",
+          "voided"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "categoryId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "category": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "concept": {
+            "type": "string"
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "disbursement": {
+            "type": "string",
+            "enum": [
+              "CAJA",
+              "BANCO",
+              "PENDIENTE"
+            ]
+          },
+          "receipt": {
+            "type": "string",
+            "nullable": true
+          },
+          "paid": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "outstanding": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]{1,6})?$"
+          },
+          "voided": {
+            "type": "boolean"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExpensePage": {
+        "type": "object",
+        "required": [
+          "items",
+          "page",
+          "size",
+          "total"
+        ],
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Expense"
+            },
+            "maxItems": 24
+          },
+          "page": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "size": {
+            "type": "integer",
+            "enum": [
+              24
+            ]
+          },
+          "total": {
+            "type": "string",
+            "pattern": "^[0-9]+$"
+          }
+        },
+        "additionalProperties": false
+      },
+      "ExpenseInput": {
+        "type": "object",
+        "required": [
+          "operationId",
+          "categoryId",
+          "date",
+          "concept",
+          "amount",
+          "disbursement",
+          "receipt"
+        ],
+        "properties": {
+          "operationId": {
+            "type": "string",
+            "format": "uuid",
+            "pattern": "^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$"
+          },
+          "categoryId": {
+            "type": "string",
+            "pattern": "^[1-9][0-9]{0,18}$"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "concept": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          },
+          "amount": {
+            "type": "string",
+            "pattern": "^[0-9]{1,10}(\\.[0-9]{1,2})?$"
+          },
+          "disbursement": {
+            "type": "string",
+            "enum": [
+              "CAJA",
+              "BANCO",
+              "PENDIENTE"
+            ]
+          },
+          "receipt": {
+            "type": "string",
+            "maxLength": 250,
+            "nullable": true
+          }
+        },
+        "additionalProperties": false
+      },
+      "Problem": {
+        "type": "object",
+        "required": [
+          "status",
+          "detail"
+        ],
+        "properties": {
+          "status": {
+            "type": "integer"
+          },
+          "title": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "MoneyFlow": {
+        "type": "object",
+        "required": [
+          "sales",
+          "purchasesPaid",
+          "expensesPaid",
+          "advances",
+          "withdrawals",
+          "extraIncome",
+          "result"
+        ],
+        "properties": {
+          "sales": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "purchasesPaid": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "expensesPaid": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "advances": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "withdrawals": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "extraIncome": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          },
+          "result": {
+            "type": "string",
+            "pattern": "^-?[0-9]+\\.[0-9]{2}$"
+          }
+        },
+        "additionalProperties": false,
+        "description": "Hechos monetarios por fecha efectiva en Bolivia. Ventas netas - compras pagadas - gastos pagados - adelantos - retiros + aportes. No suma apertura, documentos pendientes ni duplicados de caja/tesorería; no es margen por receta ni saldo bancario."
+      }
+    },
+    "securitySchemes": {
+      "session": {
+        "type": "apiKey",
+        "in": "cookie",
+        "name": "JSESSIONID"
+      }
+    }
+  }
+}
