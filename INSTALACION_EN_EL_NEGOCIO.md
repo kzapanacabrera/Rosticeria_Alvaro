@@ -1,20 +1,20 @@
 # Instalar el sistema y trasladar la base al negocio
 
-Guía para Windows, preparada el 9 de diciembre de 2026. Código y base actuales: V122. Ejecuta los comandos desde PowerShell en Visual Studio Code o una terminal de Windows.
+Guía para Windows actualizada el 17 de diciembre de 2026. Ejecuta los comandos desde PowerShell en Visual Studio Code o una terminal de Windows.
 
-## 1. Qué se traslada y qué debes llevar aparte
+## 1. Qué se traslada
 
-Hay tres partes:
+Para delegar la instalación, abre la carpeta del proyecto en Codex y pídele que siga esta guía y `GUIA_PARA_IA.md` hasta completar la descarga, restauración y arranque. Si falta la carpeta, dale el enlace del repositorio del programa. Tu intervención puede ser necesaria para iniciar sesión en GitHub, autorizar instalaciones de Windows o introducir la contraseña local de PostgreSQL.
 
 | Parte | Cómo llega al negocio |
 |---|---|
 | Programa, logo, foto decorativa del menú y fuente | Descargando este repositorio |
-| Productos creados, sus fotos, categorías, precios, recetas, opciones, existencias, compras, ventas, tickets y usuarios | Restaurando el respaldo completo de PostgreSQL |
-| Conexión y configuración privada de correo | Copiando `backend/.env` por un medio privado y adaptando la conexión |
+| Productos creados, sus fotos, categorías, precios, recetas, opciones, existencias, compras, ventas, tickets y usuarios | Descargando y restaurando el respaldo completo de PostgreSQL desde el [repositorio privado](https://github.com/kzapanacabrera/Rosticeria_Alvaro_Respaldo) |
+| Conexión y configuración privada de correo | Configurando `backend/.env` en la computadora del negocio. Si quieres trasladar la configuración de Gmail, lleva una copia privada del archivo |
 
 **Sí se verán los productos que ya creaste con sus imágenes**, siempre que restaures la base actual completa y elijas el mismo local. Las fotos de los productos están guardadas en PostgreSQL; no necesitas copiar una carpeta de fotos subidas.
 
-Descargar GitHub por sí solo no trae los registros. El respaldo también conserva las contraseñas de los usuarios en su forma protegida: se entra con las contraseñas actuales de la web. La contraseña de PostgreSQL es otra distinta.
+Entra al sistema con tus credenciales habituales de la web después de restaurar el respaldo. Usa las credenciales del PostgreSQL de esa computadora para configurar la conexión.
 
 Los respaldos incluyen todos los datos que existen al generarlos, también los registros de prueba que aún conserves. Esta guía no borra ni limpia información.
 
@@ -41,28 +41,7 @@ npm.cmd --version
 
 Java debe ser 21 y Node debe ser 24. El servicio de PostgreSQL debe estar iniciado. Visual Studio Code es opcional para atender, pero sirve para configurar y mantener el sistema.
 
-## 3. En la computadora actual: exportar la base
-
-Hazlo cuando ya hayas terminado de registrar operaciones en esta computadora. Durante el traslado deja de vender aquí; cualquier operación registrada después del respaldo no estará en la copia del negocio.
-
-Desde la raíz del proyecto actual:
-
-```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\RespaldarBase.ps1
-```
-
-El script lee tu conexión privada de `backend/.env`, genera un archivo `.dump` y muestra su ruta, dentro de `backend/local-data/backups/`. No cambia el inventario ni borra documentos. Si PostgreSQL está en otra carpeta, añade `-PostgresBin "RUTA\PostgreSQL\18\bin"` al comando.
-
-Lleva al negocio por USB u otro medio privado:
-
-1. El archivo `.dump` que acabas de generar.
-2. Una copia de `backend/.env` para conservar la configuración privada. Este archivo contiene contraseñas: no subirlo al repositorio ni enviarlo a otra IA.
-
-Si usas la recuperación por Gmail, conserva el mismo `RECOVERY_SECRET`. Cambiarlo puede impedir leer trabajos de correo cifrados que ya estaban guardados. Los datos SMTP se configuran solamente en el servidor.
-
-También puedes exportar desde pgAdmin: botón derecho en **rosdticeria_Alvaro → Backup/Respaldo**, formato **Custom**, respaldo completo de estructura y datos, sin seleccionar solo determinadas tablas. No uses exportación CSV para este traslado.
-
-## 4. En el negocio: descargar y preparar el programa
+## 3. Descargar y preparar el programa en el negocio
 
 Abre una carpeta donde guardarás el sistema y ejecuta:
 
@@ -82,17 +61,40 @@ backend/target/spiedo-backend-0.0.1-SNAPSHOT.jar
 
 **Todavía no inicies el programa. Primero restaura la base**, para que Flyway no cree una instalación vacía en el destino de la importación.
 
+## 4. Descargar el respaldo privado de GitHub
+
+El archivo `respaldo_20261217_123723_84046fc2.dump` contiene la base `rosdticeria_Alvaro` tal como estaba el **17 de diciembre de 2026 a las 08:37, hora de Bolivia**. Está disponible para la cuenta `kzapanacabrera` y las cuentas a las que el dueño conceda acceso. [Repositorio privado del respaldo](https://github.com/kzapanacabrera/Rosticeria_Alvaro_Respaldo)
+
+Ejecuta estos comandos desde la raíz del programa en la computadora del negocio.
+
+```powershell
+git clone --depth 1 --branch main https://github.com/kzapanacabrera/Rosticeria_Alvaro_Respaldo.git .\backend\local-data\traslado-postgres
+if ($LASTEXITCODE -ne 0) { throw "Revisa el acceso al repositorio privado o si la carpeta ya existe." }
+
+$respaldoNegocio = (Resolve-Path -LiteralPath '.\backend\local-data\traslado-postgres\respaldo_20261217_123723_84046fc2.dump').Path
+$hashEsperado = '0D99B910E4DD766AAB5E3EB34BC508823827A8FD7718DD3EEC07144C334117E3'
+if ((Get-FileHash -LiteralPath $respaldoNegocio -Algorithm SHA256).Hash -ne $hashEsperado) {
+    throw "El respaldo descargado difiere del archivo verificado. Revisa la descarga antes de restaurar."
+}
+```
+
+Si Git pide acceso, inicia sesión en la ventana oficial de GitHub que abre Git para Windows. Si la carpeta `traslado-postgres` ya existe, verifica el archivo y su huella antes de reutilizarlo. Esa carpeta queda excluida del repositorio público del programa.
+
+Si hubo operaciones después de las 08:37, usa un respaldo más reciente para incluirlas. Cuando termines de atender en la computadora anterior, puedes generar otra copia con `scripts/RespaldarBase.ps1`. Usa esa copia para el traslado definitivo y empieza a registrar operaciones en la computadora del negocio una vez verificada la restauración.
+
+Si trasladas la recuperación por Gmail, copia `backend/.env` por un medio privado y conserva el mismo `RECOVERY_SECRET`. Configura la conexión de PostgreSQL con los datos de la computadora del negocio.
+
 ## 5. Restaurar el respaldo en PostgreSQL del negocio
 
 El destino debe ser una base nueva y vacía. No combines la importación con un TXT instalador ni con una base que el backend ya haya inicializado.
 
 ### Opción A: comandos completos
 
-Coloca el respaldo en una carpeta privada, por ejemplo `C:\RosticeriaPrivado`. Ajusta la ruta real del archivo en este bloque. No escribas la contraseña dentro del comando: las herramientas la pedirán al ejecutarse.
+Ejecuta este bloque desde la raíz del programa. Si guardaste el respaldo en otra ubicación, ajusta `$respaldoNegocio`. PostgreSQL te pedirá su contraseña local al ejecutar los comandos.
 
 ```powershell
 $pgBin = "C:\Program Files\PostgreSQL\18\bin"
-$respaldoNegocio = "C:\RosticeriaPrivado\respaldo_QUE_COPIASTE.dump"
+$respaldoNegocio = ".\backend\local-data\traslado-postgres\respaldo_20261217_123723_84046fc2.dump"
 
 if (-not (Test-Path -LiteralPath $respaldoNegocio)) { throw "No se encontro el respaldo." }
 
@@ -196,7 +198,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\IniciarSistema
 
 El instalador conserva `.env` si ya existe. Iniciar el backend aplica únicamente las migraciones pendientes; no vuelve a importar datos ni reinstala V100. Un `git pull` no reemplaza la base de datos y no actualiza por sí solo un JAR ya compilado.
 
-Ejecuta periódicamente `scripts/RespaldarBase.ps1` y conserva copias privadas fuera de la computadora principal. `.gitignore` excluye los respaldos y secretos de GitHub.
+Ejecuta periódicamente `scripts/RespaldarBase.ps1` y conserva copias privadas fuera de la computadora principal. `.gitignore` excluye los respaldos y secretos del repositorio público del programa.
 
 ## Si algo falla
 

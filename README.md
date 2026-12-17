@@ -16,7 +16,7 @@ La entrega se construye en un JAR que incluye la web. Una vez instalado, se abre
 - Ejemplos de configuración con valores ficticios.
 - El TXT V3 y una prueba SQL utilizados por las comprobaciones automáticas. **No ejecutarlos sobre una base existente o restaurada.**
 
-No se publican `.env`, claves de Gmail, accesos del dueño, respaldos, datos del negocio, informes Word/PDF, capturas, logs ni carpetas generadas. `.gitignore` utiliza una lista de carpetas/archivos permitidos. Los documentos locales excluidos se conservan en la computadora original.
+El programa está en este repositorio público y el respaldo de PostgreSQL del 17 de diciembre de 2026 está en un repositorio privado de la cuenta del dueño. `.gitignore` excluye `.env`, respaldos, informes, capturas, logs y carpetas generadas del repositorio del programa. [Repositorio privado del respaldo](https://github.com/kzapanacabrera/Rosticeria_Alvaro_Respaldo)
 
 ## Instalación resumida (Windows)
 
@@ -28,7 +28,7 @@ cd Rosticeria_Alvaro
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\InstalarSistema.ps1
 ```
 
-Antes del primer inicio, restaura el respaldo y configura el archivo privado `backend/.env` siguiendo la guía. **Los productos, fotos y usuarios se trasladan en el respaldo; descargar solo el código no los incorpora.**
+Antes del primer inicio, descarga el respaldo privado, restáuralo en PostgreSQL y configura `backend/.env` con la conexión del negocio. El respaldo incluye los productos, las fotos y los usuarios. [Pasos para descargarlo y restaurarlo](INSTALACION_EN_EL_NEGOCIO.md#4-descargar-el-respaldo-privado-de-github)
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\IniciarSistema.ps1

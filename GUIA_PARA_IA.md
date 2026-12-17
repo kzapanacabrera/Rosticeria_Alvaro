@@ -10,7 +10,7 @@ Responde en español claro. Conserva los cambios visuales del dueño. Usa texto 
 
 ## 2. Obtener el proyecto e instalar librerías
 
-Para la instalación del negocio y traslado de datos sigue [INSTALACION_EN_EL_NEGOCIO.md](INSTALACION_EN_EL_NEGOCIO.md). El código, una base restaurada y la configuración privada son partes distintas.
+Para instalar en el negocio, toma a cargo la clonación, la instalación de dependencias, la descarga del respaldo privado, la restauración y el arranque. Usa la sesión de GitHub de la cuenta con acceso al respaldo y pide al dueño que intervenga si GitHub, Windows o PostgreSQL requiere su autenticación. Continúa con los pasos independientes mientras falte ese acceso. [Guía de instalación](INSTALACION_EN_EL_NEGOCIO.md)
 
 Herramientas: Windows, Git, Java **JDK 21**, Maven **3.9**, Node.js **24** con npm, y PostgreSQL **18** si vas a restaurar la base actual que procede de PostgreSQL 18.4. Las pruebas del esquema usan PostgreSQL **16.15 desechable**. No confundir esa versión de pruebas con el destino de un respaldo de PostgreSQL 18.
 
@@ -40,7 +40,9 @@ El script conserva el `.env` existente o copia un ejemplo ficticio si falta, ins
 
 Las propiedades directas `spring.datasource.url`, `.username`, `.password`, `server.port` y `spiedo.security.allowed-origins` evitan heredar variables de otros proyectos de Windows. Puerto habitual del backend persistente: **18081**. Desarrollo frontend: **5173**, con proxy a 18081.
 
-La base local existente se llama `rosdticeria_Alvaro`. Clonar el repositorio no copia esa base. Para conservar productos, fotos, inventario, usuarios e historial hay que restaurar un respaldo completo antes de iniciar el backend sobre el destino. No inventes existencias, recetas, precios o cuentas para suplir una base no restaurada. Conserva `RECOVERY_SECRET` si se trasladan los correos cifrados existentes.
+Descarga `respaldo_20261217_123723_84046fc2.dump` desde el repositorio privado `kzapanacabrera/Rosticeria_Alvaro_Respaldo`, rama `main`. Sigue el comando y la comprobación SHA-256 de la guía. La copia corresponde al 17 de diciembre de 2026 a las 08:37, hora de Bolivia. Si el dueño informa que hubo operaciones posteriores, utiliza el respaldo más reciente que te indique. [Descarga y verificación](INSTALACION_EN_EL_NEGOCIO.md#4-descargar-el-respaldo-privado-de-github)
+
+Restaura el archivo completo en una base nueva y vacía de PostgreSQL 18 llamada `rosdticeria_Alvaro` antes de iniciar el backend. Si ya existe una base con ese nombre, inspecciona el destino y conserva su contenido. El respaldo recupera productos, fotos, inventario, usuarios e historial. Conserva `RECOVERY_SECRET` si se trasladan los correos cifrados existentes. Tras configurar la conexión local, verifica el acceso del dueño y los datos restaurados mediante consultas de lectura. Indica la ubicación del proyecto, la dirección del sistema y el comando de inicio diario.
 
 ### Entrega para atender
 
