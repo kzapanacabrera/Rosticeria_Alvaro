@@ -166,7 +166,21 @@ Puedes guardar esa dirección como favorito del navegador. Cada día inicia Post
 3. Revisa **Inventario** en el local correcto y compara las cantidades con la computadora original.
 4. Revisa **Lo vendido**, un ticket anterior y el **Resumen del negocio** con las fechas que correspondan.
 5. Abre **Pedidos** y el **Menú** para comprobar los productos visibles. No necesitas registrar otra venta para comprobar la importación.
-6. Configura la impresora térmica de Windows y comprueba papel de 58/80 mm, márgenes, escala y corte. Es un ticket sencillo, no una factura fiscal.
+6. Configura la impresora como se indica abajo y prueba la impresión con una venta existente.
+
+### Epson de 80 mm en el mostrador
+
+Al cobrar con impresión o pulsar **Imprimir ticket**, el navegador envía dos páginas en un solo trabajo. La primera es el ticket completo para el cliente. La segunda lleva el número del ticket y las cantidades, los productos y sus especificaciones para la mesera. Ambas usan papel de 80 mm.
+
+1. En **Impresoras y escáneres**, abre **EPSON TM-T20III Receipt**. Conserva **Roll Paper 80 x 297 mm** en las preferencias de papel.
+2. En **Preferencias de impresión → Alimentación y corte**, selecciona **Página [Alimentación, Corte]** y guarda el cambio. Así la Epson corta entre las dos páginas.
+3. Para imprimir sin el diálogo de Chrome, establece la Epson como impresora predeterminada y crea un acceso directo a Chrome con estos argumentos. Usa la ruta del ejecutable de Chrome de tu equipo y conserva un perfil separado para la caja.
+
+   ```text
+   --user-data-dir="%LOCALAPPDATA%\RosticeriaTools\CajaChrome" --kiosk-printing --app=http://127.0.0.1:18081/?sucursal=1
+   ```
+
+4. Cierra y vuelve a abrir la ventana de caja después de cambiar las preferencias de impresión. En **Lo vendido → Todos los tickets del período**, abre una venta existente y reimprímela para comprobar el ancho, el contenido y el corte.
 
 Si el programa abre pero no aparecen tus productos, verifica primero el nombre de base en `.env`, el resultado de la restauración y el local seleccionado. No cargues nuevamente los productos para ocultar una conexión a la base equivocada.
 

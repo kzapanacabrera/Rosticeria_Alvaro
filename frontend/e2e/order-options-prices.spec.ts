@@ -324,6 +324,24 @@ test("dueño configura acompañamiento y rango; caja vende dos preparaciones, gu
     await expect(counter.locator(".ticket-sheet")).not.toContainText(
       /Fideo|Arroz|Pechuga|Pierna/,
     );
+    const orderSlip = counter.getByRole("article", {
+      name: "Pedido para la mesera",
+    });
+    await counter.emulateMedia({ media: "print" });
+    await expect(orderSlip).toBeVisible();
+    await expect(orderSlip).toHaveCSS("break-before", "page");
+    await expect(orderSlip.getByRole("heading")).toHaveCount(0);
+    await expect(orderSlip.locator("header")).toHaveText(
+      `N.º ${receipt.number.split("-").at(-1).padStart(4, "0")}`,
+    );
+    await expect(
+      orderSlip.getByRole("listitem").filter({ hasText: "Fideo" }),
+    ).toContainText("Pechuga");
+    await expect(
+      orderSlip.getByRole("listitem").filter({ hasText: "Arroz" }),
+    ).toContainText("Pierna");
+    await expect(orderSlip).not.toContainText(/Bs|TOTAL/);
+    await counter.emulateMedia({ media: null });
     await counter.screenshot({
       path: info.outputPath("ticket-sin-especificaciones.png"),
       fullPage: true,

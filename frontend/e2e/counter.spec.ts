@@ -169,11 +169,16 @@ test.describe.serial("Mostrador conectado a PostgreSQL desechable", () => {
     await expect(
       page.getByText("COPIA · REIMPRESIÓN", { exact: true }),
     ).toBeVisible();
-    await page.getByLabel("Ancho de la boleta").selectOption("58");
     await page.emulateMedia({ media: "print" });
     await expect(page.locator(".ticket-toolbar")).toBeHidden();
+    for (const selector of [".ticket-sheet", ".order-slip"]) {
+      await expect(page.locator(selector)).toHaveAttribute(
+        "style",
+        /width: 80mm/,
+      );
+    }
     await page.screenshot({
-      path: "test-results/ticket-termico-58.png",
+      path: "test-results/ticket-termico-80.png",
       fullPage: true,
     });
     await page.emulateMedia({ media: "screen" });

@@ -9,22 +9,8 @@
 .ticket-toolbar > p {
   margin: 1rem 0;
 }
-.ticket-paper {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 0.6rem;
-  margin: 1rem 0;
-}
-.ticket-paper select {
-  min-height: 56px;
-  border: 1px solid #b9b0a1;
-  border-radius: 0.5rem;
-  background: white;
-  font: inherit;
-  padding: 0.5rem;
-}
-.ticket-sheet {
+.ticket-sheet,
+.order-slip {
   max-width: 100%;
   margin: 1.5rem auto;
   background: white;
@@ -35,7 +21,8 @@
   padding: 4mm;
   box-shadow: 0 3px 18px #3a30151a;
 }
-.ticket-sheet header {
+.ticket-sheet header,
+.order-slip header {
   text-align: center;
   border-bottom: 1px dashed black;
   padding-bottom: 3mm;
@@ -103,6 +90,13 @@
   border-top: 1px dashed black;
   padding-top: 3mm;
 }
+.order-slip ul {
+  list-style: none;
+  padding: 0;
+}
+.order-slip li {
+  break-inside: avoid;
+}
 @media print {
   @page receipt {
     size: auto;
@@ -123,11 +117,17 @@
     margin: 0;
     max-width: none;
   }
-  .ticket-sheet {
+  .ticket-sheet,
+  .order-slip {
     page: receipt;
     box-shadow: none;
     margin: 0;
     max-width: none;
+  }
+  .ticket-sheet {
     break-inside: avoid;
+  }
+  .order-slip {
+    break-before: page;
   }
 }

@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 import { ArrowLeft, Plus, Printer } from "lucide-react";
-import { TicketView } from "../printing/TicketView";
+import { dailyNumber, TicketView } from "../printing/TicketView";
 import { useResource } from "../../shared/hooks/useResource";
 import { ErrorNotice, Pending } from "../../shared/ui/Feedback";
 import { message } from "../../shared/requestMessage";
 import { counterApi } from "./api";
+import { OrderSpecifications } from "./OrderSpecifications";
 import { Receipt } from "./types";
 import "./counter.css";
 import "./ticket.css";
+
+const ticketPaper = "80";
 
 export function TicketPage() {
   const { id = "" } = useParams();
@@ -19,7 +22,6 @@ export function TicketPage() {
   const [busy, setBusy] = useState(false);
   const [printError, setPrintError] = useState("");
   const [ready, setReady] = useState(false);
-  const [paper, setPaper] = useState("");
   const lock = useRef(false);
   const auto = useRef(false);
   const requestId = useRef<string | null>(null);
@@ -79,37 +81,34 @@ export function TicketPage() {
             onClick={() => void print()}
           >
             <Printer aria-hidden="true" />
-            {busy ? "Preparando ticket…" : "Imprimir ticket"}
+            {busy ? "Preparando tickets…" : "Imprimir ticket"}
           </button>
           <Link className="button button-quiet" to="/">
             <ArrowLeft aria-hidden="true" />
             Volver al mostrador
           </Link>
         </div>
-        <div className="ticket-paper">
-          <label htmlFor="ticket-paper">Ancho de la boleta</label>
-          <select
-            id="ticket-paper"
-            value={paper || ticket?.style?.paper || "80"}
-            onChange={(e) => setPaper(e.target.value)}
-          >
-            <option value="80">80 mm</option>
-            <option value="58">58 mm</option>
-          </select>
-        </div>
         <p className="muted">
-          Elige tu impresora en la ventana de impresión. Si no salió papel, usa
-          «Imprimir ticket».
+          Las dos copias se imprimen en papel de {ticketPaper} mm.
         </p>
         <ErrorNotice error={printError} />
       </div>
       {!ticket ? (
         <Pending error={error} retry={reload} />
       ) : (
-        <TicketView
-          ticket={ticket}
-          paper={paper || ticket.style?.paper || "80"}
-        />
+        <>
+          <TicketView ticket={ticket} paper={ticketPaper} />
+          <article
+            className="order-slip"
+            style={{ width: `${ticketPaper}mm` }}
+            aria-label="Pedido para la mesera"
+          >
+            <header>
+              <p className="ticket-number">N.º {dailyNumber(ticket.number)}</p>
+            </header>
+            <OrderSpecifications lines={ticket.lines} compact />
+          </article>
+        </>
       )}
     </main>
   );
